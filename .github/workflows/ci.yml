@@ -201,13 +201,21 @@ jobs:
           cp lab1/rubik/build/rubik artifact/rubik/
           tar -czf lab1-artifacts.tar.gz artifact/
 
+          zip -j "markov-${{ github.ref_name }}-linux.zip" lab1/markov/build/markov lab1/README.md
+          zip -j "rubik-${{ github.ref_name }}-linux.zip" lab1/rubik/build/rubik lab1/README.md
+
           mkdir -p hotel_release
           cp lab2/build/lab2_app hotel_release/hotel_system
-          zip -j hotel-system-v2.0-linux.zip hotel_release/*
+          cp lab2/README.md hotel_release/README.md
+          zip -j "hotel-system-${{ github.ref_name }}-linux.zip" hotel_release/*
 
       - name: Upload to Release
         uses: softprops/action-gh-release@v1
         with:
+          name: "${{ github.ref_name }} — Lab 1 & Lab 2"
+          body_path: .github/RELEASE_NOTES.md
           files: |
             lab1-artifacts.tar.gz
-            hotel-system-v2.0-linux.zip
+            markov-${{ github.ref_name }}-linux.zip
+            rubik-${{ github.ref_name }}-linux.zip
+            hotel-system-${{ github.ref_name }}-linux.zip
