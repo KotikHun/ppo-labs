@@ -54,6 +54,22 @@ void Room::setBasePrice(const Money& basePrice) { this->basePrice = basePrice; }
 void Room::setAreaSquareMeters(double area) { this->areaSquareMeters = area; }
 void Room::setFloorNumber(int floor) { this->floorNumber = floor; }
 
+bool Room::isAvailable() const {
+    return status == RoomStatus::Available;
+}
+
+void Room::occupy() {
+    status = RoomStatus::Occupied;
+}
+
+void Room::release() {
+    status = RoomStatus::Available;
+}
+
+bool Room::canAccommodate(int guests) const {
+    return guests > 0 && guests <= capacity;
+}
+
 string Room::toString() const {
     stringstream ss;
     ss << "Room{id=" << id.toString()

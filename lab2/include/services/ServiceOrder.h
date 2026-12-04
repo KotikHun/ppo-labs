@@ -34,6 +34,9 @@ public:
 
     void setStatus(ServiceStatus status);
 
+    void cancelOrder();
+    bool isCompleted() const;
+
     std::string toString() const;
     bool operator==(const ServiceOrder& other) const;
     bool operator!=(const ServiceOrder& other) const;

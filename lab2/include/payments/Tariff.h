@@ -23,6 +23,8 @@ public:
     double getMultiplier() const;
 
     Money apply(const Money& basePrice) const;
+    bool isApplicableForSeason(Season targetSeason) const;
+    Money calculateStayCost(const Money& nightlyBase, int nights) const;
 
     std::string toString() const;
     friend std::ostream& operator<<(std::ostream& os, const Tariff& t);

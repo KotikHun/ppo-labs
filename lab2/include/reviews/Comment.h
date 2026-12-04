@@ -23,6 +23,9 @@ public:
     void setText(const std::string& text);
     void setAuthor(const std::string& author);
 
+    bool isEmpty() const;
+    int wordCount() const;
+
     std::string toString() const;
     bool operator==(const Comment& other) const;
     bool operator!=(const Comment& other) const;

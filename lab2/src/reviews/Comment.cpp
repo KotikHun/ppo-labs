@@ -21,6 +21,20 @@ string Comment::getAuthor() const { return author; }
 void Comment::setText(const string& text) { this->text = text; }
 void Comment::setAuthor(const string& author) { this->author = author; }
 
+bool Comment::isEmpty() const {
+    return text.empty();
+}
+
+int Comment::wordCount() const {
+    stringstream ss(text);
+    string word;
+    int count = 0;
+    while (ss >> word) {
+        count++;
+    }
+    return count;
+}
+
 string Comment::toString() const {
     stringstream ss;
     ss << author << ": " << text;

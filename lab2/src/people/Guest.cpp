@@ -66,6 +66,18 @@ void Guest::addLoyaltyPoints(int points) {
     loyaltyPoints += points;
 }
 
+bool Guest::redeemLoyaltyPoints(int points) {
+    if (points <= 0 || points > loyaltyPoints) {
+        return false;
+    }
+    loyaltyPoints -= points;
+    return true;
+}
+
+bool Guest::hasPassport() const {
+    return !passportNumber.empty();
+}
+
 string Guest::toString() const {
     stringstream ss;
     ss << "Guest{" << Person::toString()

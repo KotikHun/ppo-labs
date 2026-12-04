@@ -37,7 +37,7 @@ jobs:
       - name: Generate coverage
         working-directory: lab1/markov
         run: |
-          gcovr --root . --filter 'src/' --exclude 'tests/' --exclude 'src/ConsoleMenu.cpp' --fail-under-line 90 --print-summary --txt-metric line --txt
+          gcovr --root . --filter 'src/' --exclude 'tests/' --fail-under-line 90 --print-summary --txt-metric line --txt
 
   markov-lint:
     name: Markov - Lint
@@ -81,7 +81,7 @@ jobs:
       - name: Generate coverage
         working-directory: lab1/rubik
         run: |
-          gcovr --root . --filter 'src/' --exclude 'tests/' --exclude 'src/ConsoleMenu.cpp' --fail-under-line 90 --print-summary --txt-metric line --txt
+          gcovr --root . --filter 'src/' --exclude 'tests/' --fail-under-line 90 --print-summary --txt-metric line --txt
 
   rubik-lint:
     name: Rubik - Lint
@@ -145,8 +145,10 @@ jobs:
                    --suppress=missingInclude \
                    --suppress=unusedFunction \
                    --suppress=unmatchedSuppression \
+                   --suppress=returnByReference \
                    --inline-suppr \
                    -I include \
+                   --error-exitcode=1 \
                    src/
 
   # ========== Релиз (при теге v*) ==========

@@ -50,6 +50,7 @@ enable_testing()
 add_executable(rubik_tests
         tests/test_face.cpp
         tests/test_cube.cpp
+        tests/test_console_menu.cpp
 )
 
 target_include_directories(rubik_tests PRIVATE include)

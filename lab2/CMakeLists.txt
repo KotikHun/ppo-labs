@@ -115,7 +115,7 @@ set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
 FetchContent_MakeAvailable(googletest)
 
 # Собираем все файлы .cpp из папки tests (включая подпапки)
-file(GLOB_RECURSE TEST_SOURCES "tests/*.cpp")
+file(GLOB_RECURSE TEST_SOURCES CONFIGURE_DEPENDS "tests/*.cpp")
 
 add_executable(lab2_tests ${TEST_SOURCES})
 
@@ -135,5 +135,3 @@ target_include_directories(lab2_tests PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/include/managers
         ${CMAKE_CURRENT_SOURCE_DIR}/include/exceptions
 )
-
-target_link_libraries(lab2_tests PRIVATE lab2_lib GTest::gtest_main)

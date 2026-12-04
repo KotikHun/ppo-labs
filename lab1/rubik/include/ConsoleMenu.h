@@ -14,12 +14,13 @@ public:
     ConsoleMenu();
 
     void setCube(const Cube& newCube);
-    Cube getCube() const;
+    const Cube& getCube() const;
 
     void runInteractive();
 
 private:
     void showMainMenu() const;
+    void showFaceOptions() const;
     int readChoice() const;
     void processChoice(int choice);
 

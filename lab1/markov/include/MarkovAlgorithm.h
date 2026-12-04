@@ -26,15 +26,15 @@ public:
     ~MarkovAlgorithm();
 
     void setAlphabet(const Alphabet& newAlphabet);
-    Alphabet getAlphabet() const;
+    const Alphabet& getAlphabet() const;
 
     void addRule(const Rule& newRule);
     void removeRule(size_t index);
-    std::vector<Rule> getRules() const;
+    const std::vector<Rule>& getRules() const;
     size_t ruleCount() const;
 
     void setTape(const std::string& newTape);
-    std::string getTape() const;
+    const std::string& getTape() const;
 
     bool step();
     void run();

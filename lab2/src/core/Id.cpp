@@ -33,6 +33,10 @@ void Id::setValue(int value) {
     this->value = value;
 }
 
+bool Id::isAssigned() const {
+    return value > 0;
+}
+
 string Id::toString() const {
     stringstream ss;
     ss << "ID-" << value;

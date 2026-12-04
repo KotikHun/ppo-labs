@@ -33,6 +33,18 @@ void GuestGroup::removeGuest(const Id& guestId) {
     }
 }
 
+bool GuestGroup::containsGuest(const Id& guestId) const {
+    return find(guestIds.begin(), guestIds.end(), guestId) != guestIds.end();
+}
+
+size_t GuestGroup::getGroupSize() const {
+    return guestIds.size();
+}
+
+void GuestGroup::clearGroup() {
+    guestIds.clear();
+}
+
 string GuestGroup::toString() const {
     stringstream ss;
     ss << "GuestGroup{" << groupName << ", guests=" << guestIds.size() << "}";

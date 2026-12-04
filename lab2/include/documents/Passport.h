@@ -16,6 +16,7 @@ public:
     void setCountry(const std::string& country);
 
     bool isValid(const Date& currentDate) const override;
+    bool matchesNumber(const std::string& number) const;
     std::string toString() const override;
     friend std::ostream& operator<<(std::ostream& os, const Passport& p);
 };

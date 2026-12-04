@@ -2,33 +2,27 @@
 
 using namespace std;
 
-StaffManager::StaffManager() {}
-
-StaffManager::~StaffManager() {
-    for (size_t i = 0; i < employees.size(); ++i) {
-        delete employees[i];
-    }
-}
+StaffManager::StaffManager() = default;
+StaffManager::~StaffManager() = default;
 
 void StaffManager::addEmployee(Employee* emp) {
     if (emp != nullptr) {
-        employees.push_back(emp);
+        employees.emplace_back(emp);
     }
 }
 
 Employee* StaffManager::findEmployeeById(const Id& id) {
-    for (size_t i = 0; i < employees.size(); ++i) {
-        if (employees[i]->getId() == id) {
-            return employees[i];
+    for (const auto& emp : employees) {
+        if (emp->getId() == id) {
+            return emp.get();
         }
     }
-    throw GuestNotFoundException("Employee not found."); // Пока используем это исключение
+    throw GuestNotFoundException("Employee not found.");
 }
 
 void StaffManager::removeEmployee(const Id& id) {
     for (size_t i = 0; i < employees.size(); ++i) {
         if (employees[i]->getId() == id) {
-            delete employees[i]; // Удаляем из памяти!
             employees.erase(employees.begin() + i);
             return;
         }
@@ -36,10 +30,18 @@ void StaffManager::removeEmployee(const Id& id) {
     throw GuestNotFoundException("Employee not found.");
 }
 
+double StaffManager::calculateTotalPayroll() const {
+    double total = 0.0;
+    for (const auto& emp : employees) {
+        total += emp->getSalary();
+    }
+    return total;
+}
+
 void StaffManager::printAllEmployees() const {
     cout << "--- All Employees ---" << endl;
-    for (size_t i = 0; i < employees.size(); ++i) {
-        cout << employees[i]->toString() << endl;
+    for (const auto& emp : employees) {
+        cout << emp->toString() << endl;
     }
 }
 

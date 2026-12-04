@@ -11,7 +11,7 @@ void ConsoleMenu::setAlgorithm(const MarkovAlgorithm& newAlgorithm) {
     algorithm = newAlgorithm;
 }
 
-MarkovAlgorithm ConsoleMenu::getAlgorithm() const {
+const MarkovAlgorithm& ConsoleMenu::getAlgorithm() const {
     return algorithm;
 }
 

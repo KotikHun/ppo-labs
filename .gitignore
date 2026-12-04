@@ -1,16 +1,20 @@
-# Папки сборки CLion/CMake
+# РџР°РїРєРё СЃР±РѕСЂРєРё CLion/CMake
 cmake-build-debug/
 cmake-build-release/
+cmake-build-debug-coverage/
 build/
+build_cov/
+build_release/
 out/
+lab2/build*/
 
-# Файлы IDE
+# Р¤Р°Р№Р»С‹ IDE
 .idea/
 .vscode/
 *.user
 *.suo
 
-# Скомпилированные файлы
+# РЎРєРѕРјРїРёР»РёСЂРѕРІР°РЅРЅС‹Рµ С„Р°Р№Р»С‹
 *.o
 *.obj
 *.exe
@@ -18,27 +22,30 @@ out/
 *.so
 *.a
 
-# Отладочные файлы
+# РћС‚Р»Р°РґРѕС‡РЅС‹Рµ С„Р°Р№Р»С‹
 *.pdb
 *.ilk
 *.idb
 
-# Файлы CMake
+# Р¤Р°Р№Р»С‹ CMake
 CMakeCache.txt
 CMakeFiles/
 cmake_install.cmake
 Makefile
 
-# Прочее
+# РџСЂРѕС‡РµРµ
 .DS_Store
 Thumbs.db
+*.bak
 
-# Тестовые файлы
+# РўРµСЃС‚РѕРІС‹Рµ С„Р°Р№Р»С‹
 lab1/markov/test.txt
 lab1/markov/saved.txt
 
 # Doxygen output
 docs/
+lab2/html/
+lab2/latex/
 
 # Coverage files
 *.gcov
@@ -48,16 +55,5 @@ docs/
 coverage_report.txt
 build-coverage/
 
-# Временные файлы коммитов
+# Р’СЂРµРјРµРЅРЅС‹Рµ С„Р°Р№Р»С‹ РєРѕРјРјРёС‚РѕРІ
 commit_msg.txt
-
-build_cov/
-lab2/build*/
-lab2/html/
-lab2/latex/
-*.bak
-
-lab2/build*/
-lab2/html/
-lab2/latex/
-*.bak

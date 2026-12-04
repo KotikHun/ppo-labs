@@ -43,6 +43,17 @@ void Building::setFloorsCount(int floorsCount) { this->floorsCount = floorsCount
 void Building::setConstructionYear(int year) { this->constructionYear = year; }
 void Building::setDescription(const string& desc) { this->description = desc; }
 
+bool Building::isMultiStory() const {
+    return floorsCount > 1;
+}
+
+int Building::estimateTotalCapacity(int avgRoomsPerFloor) const {
+    if (floorsCount <= 0 || avgRoomsPerFloor <= 0) {
+        return 0;
+    }
+    return floorsCount * avgRoomsPerFloor;
+}
+
 string Building::toString() const {
     stringstream ss;
     ss << "Building{" << number << ", " << name << ", floors=" << floorsCount << ", " << address.toString() << "}";

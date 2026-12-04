@@ -64,6 +64,14 @@ void Address::setHouse(const string& house) {
     this->house = house;
 }
 
+bool Address::isComplete() const {
+    return !country.empty() && !city.empty() && !street.empty() && !house.empty();
+}
+
+bool Address::matchesCity(const string& targetCity) const {
+    return !city.empty() && city == targetCity;
+}
+
 string Address::toString() const {
     stringstream ss;
     ss << country << ", " << city << ", " << street << ", " << house;

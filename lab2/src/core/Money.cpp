@@ -47,6 +47,25 @@ Money Money::multiply(double factor) const {
     return Money(amount * factor, currency);
 }
 
+Money Money::applyDiscountPercent(double percent) const {
+    constexpr double FULL_PERCENT = 100.0;
+    if (percent <= 0.0) {
+        return *this;
+    }
+    if (percent >= FULL_PERCENT) {
+        return Money(0.0, currency);
+    }
+    return Money(amount * (1.0 - percent / FULL_PERCENT), currency);
+}
+
+bool Money::isZero() const {
+    return amount == 0.0;
+}
+
+bool Money::isPositive() const {
+    return amount > 0.0;
+}
+
 string Money::toString() const {
     stringstream ss;
     ss << fixed << setprecision(2) << amount << " ";

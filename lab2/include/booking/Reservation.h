@@ -52,6 +52,11 @@ public:
     Money getTotalAmount() const override;
     void pay(const Money& amount) override;
 
+    void confirm();
+    void cancel();
+    bool isActive() const;
+    int getNightsCount() const;
+
     virtual std::string toString() const;
 
     bool operator==(const Reservation& other) const;

@@ -26,6 +26,9 @@ public:
     void setGroupName(const std::string& groupName);
     void addGuest(const Id& guestId);
     void removeGuest(const Id& guestId);
+    bool containsGuest(const Id& guestId) const;
+    size_t getGroupSize() const;
+    void clearGroup();
 
     std::string toString() const;
     bool operator==(const GuestGroup& other) const;

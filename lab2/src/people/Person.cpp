@@ -83,6 +83,32 @@ void Person::setGender(Gender gender) {
     this->gender = gender;
 }
 
+string Person::getFullName() const {
+    if (firstName.empty()) {
+        return lastName;
+    }
+    if (lastName.empty()) {
+        return firstName;
+    }
+    return firstName + " " + lastName;
+}
+
+int Person::calculateAge(const Date& currentDate) const {
+    if (!birthDate.isValid() || !currentDate.isValid() || currentDate < birthDate) {
+        return 0;
+    }
+    int age = currentDate.getYear() - birthDate.getYear();
+    bool beforeBirthday = currentDate.getMonth() < birthDate.getMonth()
+        || (currentDate.getMonth() == birthDate.getMonth()
+            && currentDate.getDay() < birthDate.getDay());
+    return beforeBirthday ? (age - 1) : age;
+}
+
+bool Person::isBirthday(const Date& currentDate) const {
+    return birthDate.getDay() == currentDate.getDay()
+        && birthDate.getMonth() == currentDate.getMonth();
+}
+
 string Person::toString() const {
     stringstream ss;
     ss << "Person[id=" << id.toString()

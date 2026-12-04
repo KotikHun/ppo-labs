@@ -1,63 +1,74 @@
 #include <iostream>
 #include <memory>
-#include <string>
-#include <vector>
-#include <limits>
 #include <sstream>
-#include <cctype>
+#include <string>
 
-// Кроссплатформенная поддержка UTF-8 для Windows
 #ifdef _WIN32
 #include <windows.h>
 #endif
 
-// Фасад отеля и менеджеры
-#include "Hotel.h"
-
-// Номерной фонд
-#include "StandardRoom.h"
-#include "LuxRoom.h"
-#include "SuiteRoom.h"
 #include "Apartment.h"
-
-// Гости
-#include "Guest.h"
-#include "RegularGuest.h"
-#include "VipGuest.h"
-#include "CorporateGuest.h"
-
-// Сервисы и заказы
-#include "CleaningService.h"
-#include "SpaService.h"
-#include "FoodService.h"
-#include "TransferService.h"
-#include "LaundryService.h"
-#include "ExcursionService.h"
-#include "ServiceOrder.h"
-
-// Платежи
-#include "CashPayment.h"
 #include "CardPayment.h"
-#include "OnlinePayment.h"
-
-// Базовые типы
-#include "Money.h"
-#include "Currency.h"
-#include "RoomStatus.h"
-#include "Date.h"
-#include "Gender.h"
+#include "CashPayment.h"
+#include "CleaningService.h"
 #include "ContactInfo.h"
+#include "CorporateGuest.h"
+#include "Currency.h"
+#include "Date.h"
+#include "ExcursionService.h"
+#include "FoodService.h"
+#include "Gender.h"
+#include "Guest.h"
+#include "Hotel.h"
 #include "HotelException.h"
+#include "LaundryService.h"
+#include "LuxRoom.h"
+#include "Money.h"
+#include "OnlinePayment.h"
+#include "RegularGuest.h"
+#include "RoomStatus.h"
+#include "ServiceOrder.h"
+#include "SpaService.h"
+#include "StandardRoom.h"
+#include "SuiteRoom.h"
+#include "TransferService.h"
+#include "VipGuest.h"
+
+namespace {
+
+constexpr int HOTEL_STARS = 5;
+constexpr int DEMO_ROOM_STD = 101;
+constexpr int DEMO_ROOM_LUX = 201;
+constexpr int DEMO_ROOM_SUITE = 301;
+constexpr int DEMO_CAP_TWO = 2;
+constexpr int DEMO_CAP_FOUR = 4;
+constexpr double DEMO_PRICE_STD = 3500.0;
+constexpr double DEMO_PRICE_LUX = 7500.0;
+constexpr double DEMO_PRICE_SUITE = 15000.0;
+constexpr int DEMO_VISITS = 3;
+constexpr int DEMO_VIP_DISCOUNT = 15;
+constexpr int MAX_ROOM_NUMBER = 9999;
+constexpr int MAX_ROOM_CAPACITY = 20;
+constexpr int MAX_PERCENT = 100;
+constexpr int MAX_SERVICE_QTY = 50;
+constexpr double SPA_PRICE = 2000.0;
+constexpr double FOOD_PRICE = 900.0;
+constexpr double CLEANING_PRICE = 750.0;
+constexpr double LAUNDRY_PRICE = 300.0;
+constexpr double EXCURSION_PRICE = 1500.0;
+constexpr double TRANSFER_PRICE = 1200.0;
+constexpr int DEFAULT_TODAY_DAY = 15;
+constexpr int DEFAULT_TODAY_MONTH = 5;
+constexpr int DEFAULT_TODAY_YEAR = 2026;
 
 void initConsoleEncoding() {
 #ifdef _WIN32
-    // Нативная поддержка кириллицы в консоли Windows
-    SetConsoleCP(65001);
-    SetConsoleOutputCP(65001);
+    constexpr UINT UTF8_CP = 65001;
+    SetConsoleCP(UTF8_CP);
+    SetConsoleOutputCP(UTF8_CP);
 #endif
 }
 
-// Безопасное чтение строки с пробелами (имя, компания, примечания)
 std::string readString(const std::string& prompt) {
     std::cout << prompt;
     std::string line;
@@ -65,23 +76,24 @@ std::string readString(const std::string& prompt) {
         size_t first = line.find_first_not_of(" \t\r\n");
         if (first != std::string::npos) {
             size_t last = line.find_last_not_of(" \t\r\n");
-            return line.substr(first, (last - first + 1));
+            return line.substr(first, last - first + 1);
         }
     }
     return "";
 }
 
-// Умный ввод даты: принимает как "15.05.1998", так и "15 05 1998" или "15/05/1998"
 Date inputDate(const std::string& prompt) {
     while (true) {
-        std::cout << prompt << " (например, 15.05.1998): ";
+        std::cout << prompt << " (например, 15.05.2026): ";
         std::string raw;
-        if (!std::getline(std::cin, raw)) continue;
-
-        for (char& c : raw) {
-            if (c == '.' || c == '/' || c == '-') c = ' ';
+        if (!std::getline(std::cin, raw)) {
+            return Date();
         }
-
+        for (char& c : raw) {
+            if (c == '.' || c == '/' || c == '-') {
+                c = ' ';
+            }
+        }
         std::stringstream ss(raw);
         int d = 0, m = 0, y = 0;
         if (ss >> d >> m >> y) {
@@ -90,441 +102,312 @@ Date inputDate(const std::string& prompt) {
                 return dt;
             }
         }
-        std::cout << ">> [Ошибка] Неверная дата. Пожалуйста, введите существующий день, месяц и год.\n";
+        std::cout << ">> [Ошибка] Неверная дата.\n";
     }
 }
 
-// Безопасный ввод целых чисел
 int readInt(const std::string& prompt, int minVal = 0, int maxVal = 1000000) {
     while (true) {
         std::cout << prompt;
         std::string s;
-        if (std::getline(std::cin, s)) {
-            std::stringstream ss(s);
-            int val;
-            if (ss >> val && val >= minVal && val <= maxVal) {
-                return val;
-            }
+        if (!std::getline(std::cin, s)) {
+            return minVal;
         }
-        std::cout << ">> [Ошибка] Введите корректное число от " << minVal << " до " << maxVal << ".\n";
+        std::stringstream ss(s);
+        int val = 0;
+        if (ss >> val && val >= minVal && val <= maxVal) {
+            return val;
+        }
+        std::cout << ">> [Ошибка] Введите число от " << minVal << " до " << maxVal << ".\n";
     }
 }
 
-// Безопасный ввод вещественных чисел
 double readDouble(const std::string& prompt, double minVal = 0.0) {
     while (true) {
         std::cout << prompt;
         std::string s;
-        if (std::getline(std::cin, s)) {
-            std::stringstream ss(s);
-            double val;
-            if (ss >> val && val >= minVal) {
-                return val;
-            }
+        if (!std::getline(std::cin, s)) {
+            return minVal;
         }
-        std::cout << ">> [Ошибка] Введите положительное число.\n";
+        std::stringstream ss(s);
+        double val = 0.0;
+        if (ss >> val && val >= minVal) {
+            return val;
+        }
+        std::cout << ">> [Ошибка] Введите корректное число >= " << minVal << ".\n";
     }
+}
+
+Gender chooseGender() {
+    int g = readInt("Пол (1 - Мужской, 2 - Женский, 3 - Другой): ", 1, 3);
+    if (g == 1) return Gender::Male;
+    if (g == 2) return Gender::Female;
+    return Gender::Other;
+}
+
+bool askYesNo(const std::string& prompt) {
+    std::string ans = readString(prompt);
+    return ans == "y" || ans == "Y" || ans == "д" || ans == "Д";
+}
+
+void seedDemoData(Hotel& hotel) {
+    hotel.getRoomManager().addRoom(
+        new StandardRoom(DEMO_ROOM_STD, DEMO_CAP_TWO, RoomStatus::Available,
+                         Money(DEMO_PRICE_STD, Currency::RUB), true));
+    hotel.getRoomManager().addRoom(
+        new LuxRoom(DEMO_ROOM_LUX, DEMO_CAP_TWO, RoomStatus::Available,
+                    Money(DEMO_PRICE_LUX, Currency::RUB), true));
+    hotel.getRoomManager().addRoom(
+        new SuiteRoom(DEMO_ROOM_SUITE, DEMO_CAP_FOUR, RoomStatus::Available,
+                      Money(DEMO_PRICE_SUITE, Currency::RUB), true));
+
+    auto g1 = std::make_unique<RegularGuest>(
+        "Александр", "Пушкин", Date(6, 6, 1999),
+        ContactInfo("+375291234567", "pushkin@mail.ru"), Gender::Male, "MP1234567");
+    g1->setPreferredLanguage("ru");
+    g1->setNotes("Вид на исторический центр");
+    g1->setVisitCount(DEMO_VISITS);
+    hotel.getGuestManager().addGuest(std::move(g1));
+
+    auto g2 = std::make_unique<VipGuest>(
+        "Елена", "Романова", Date(12, 4, 1995),
+        ContactInfo("+375299876543", "romanova@vip.com"), Gender::Female,
+        "KB7654321", DEMO_VIP_DISCOUNT);
+    g2->setPreferredLanguage("ru");
+    g2->setNotes("Постоянный почётный гость");
+    hotel.getGuestManager().addGuest(std::move(g2));
 }
 
 void printMainMenu() {
     std::cout << "\n=======================================================\n";
     std::cout << "        СИСТЕМА УПРАВЛЕНИЯ ГОСТИНИЦЕЙ (версия 2.1.1)   \n";
     std::cout << "=======================================================\n";
-    std::cout << " [1] Регистрация гостей (Regular / VIP / Corporate)\n";
-    std::cout << " [2] Список всех зарегистрированных гостей\n";
-    std::cout << " [3] Добавить номер в фонд (Standard / Lux / Suite / Apt)\n";
+    std::cout << " [1] Регистрация гостя (Regular / VIP / Corporate)\n";
+    std::cout << " [2] Список зарегистрированных гостей\n";
+    std::cout << " [3] Добавить номер в фонд\n";
     std::cout << " [4] Состояние номерного фонда\n";
     std::cout << " [5] Оформление бронирования номера\n";
-    std::cout << " [6] Журнал активных бронирований\n";
-    std::cout << " [7] Заказ сервиса в номер (Cleaning / Spa / Food / Transfer)\n";
-    std::cout << " [8] Кассовый модуль: приём оплаты счетов\n";
-    std::cout << " [9] Сводный аналитический отчёт отеля\n";
-    std::cout << " [0] Выход из системы\n";
+    std::cout << " [6] Журнал бронирований\n";
+    std::cout << " [7] Заказ услуги\n";
+    std::cout << " [8] Оплата счёта\n";
+    std::cout << " [9] Сводный отчёт отеля\n";
+    std::cout << " [0] Выход\n";
     std::cout << "=======================================================\n";
     std::cout << "Выберите действие: ";
 }
 
+std::unique_ptr<Guest> buildGuestByType(int gType) {
+    std::string first = readString("Имя: ");
+    std::string last = readString("Фамилия: ");
+    Date birth = inputDate("Дата рождения");
+    Gender gender = chooseGender();
+    std::string passport = readString("Номер паспорта: ");
+    ContactInfo contacts(readString("Телефон: "), readString("Email: "));
+    std::string lang = readString("Язык (ru/en): ");
+    std::string notes = readString("Примечания: ");
+
+    std::unique_ptr<Guest> guest;
+    if (gType == 2) {
+        int disc = readInt("Скидка VIP (0-100%): ", 0, MAX_PERCENT);
+        guest = std::make_unique<VipGuest>(first, last, birth, contacts, gender, passport, disc);
+    } else if (gType == 3) {
+        std::string comp = readString("Организация: ");
+        guest = std::make_unique<CorporateGuest>(first, last, birth, contacts, gender, passport, comp);
+    } else {
+        guest = std::make_unique<RegularGuest>(first, last, birth, contacts, gender, passport);
+    }
+    guest->setPreferredLanguage(lang);
+    guest->setNotes(notes);
+    return guest;
+}
+
+void handleRegisterGuest(Hotel& hotel) {
+    std::cout << "\n--- Регистрация гостя ---\n"
+              << "1. Обычный (RegularGuest)\n2. VIP (VipGuest)\n3. Корпоративный (CorporateGuest)\n";
+    int gType = readInt("Категория (1-3): ", 1, 3);
+    auto guest = buildGuestByType(gType);
+    int assignedId = guest->getId().getValue();
+    std::string fullName = guest->getFullName();
+    hotel.getGuestManager().addGuest(std::move(guest));
+    std::cout << ">> [УСПЕХ] Гость " << fullName << " зарегистрирован (ID-" << assignedId << ").\n";
+}
+
+void handleAddRoom(Hotel& hotel) {
+    std::cout << "\n--- Добавление номера ---\n"
+              << "1. Standard\n2. Lux\n3. Suite\n4. Apartment\n";
+    int rType = readInt("Тип (1-4): ", 1, 4);
+    int num = readInt("Номер комнаты: ", 1, MAX_ROOM_NUMBER);
+    int cap = readInt("Вместимость: ", 1, MAX_ROOM_CAPACITY);
+    Money basePrice(readDouble("Базовая цена (RUB): ", 1.0), Currency::RUB);
+
+    if (rType == 1) {
+        hotel.getRoomManager().addRoom(
+            new StandardRoom(num, cap, RoomStatus::Available, basePrice, askYesNo("Балкон? (y/n): ")));
+    } else if (rType == 2) {
+        hotel.getRoomManager().addRoom(
+            new LuxRoom(num, cap, RoomStatus::Available, basePrice, askYesNo("Джакузи? (y/n): ")));
+    } else if (rType == 3) {
+        hotel.getRoomManager().addRoom(
+            new SuiteRoom(num, cap, RoomStatus::Available, basePrice, askYesNo("Терраса? (y/n): ")));
+    } else {
+        int rooms = readInt("Количество комнат в апартаментах: ", 1, MAX_ROOM_CAPACITY);
+        hotel.getRoomManager().addRoom(
+            new Apartment(num, cap, RoomStatus::Available, basePrice, rooms));
+    }
+    std::cout << ">> [УСПЕХ] Номер #" << num << " добавлен.\n";
+}
+
+void handleMakeReservation(Hotel& hotel) {
+    if (hotel.getGuestManager().getGuestCount() == 0) {
+        std::cout << ">> [ВНИМАНИЕ] Сначала зарегистрируйте гостя.\n";
+        return;
+    }
+    hotel.getRoomManager().printAllRooms();
+    int roomNum = readInt("Номер комнаты: ", 1, MAX_ROOM_NUMBER);
+    Room* room = hotel.getRoomManager().findRoomByNumber(roomNum);
+    if (!room->isAvailable()) {
+        std::cout << ">> [Ошибка] Номер #" << roomNum << " сейчас недоступен.\n";
+        return;
+    }
+
+    hotel.getGuestManager().printAllGuests();
+    Guest* guest = hotel.getGuestManager().findGuestById(Id(readInt("Числовой ID гостя: ", 1)));
+    Date startDate = inputDate("Дата заселения");
+    Date endDate = inputDate("Дата выселения");
+    if (!(startDate < endDate)) {
+        std::cout << ">> [Ошибка] Дата выселения должна быть позже заселения.\n";
+        return;
+    }
+
+    int nights = startDate.daysBetween(endDate);
+    Money total = room->calculatePrice().multiply(nights);
+    if (auto* vip = dynamic_cast<VipGuest*>(guest)) {
+        total = vip->applyDiscount(total);
+    }
+    hotel.getBookingManager().makeReservation(guest->getId(), room->getId(), startDate, endDate, total);
+    room->occupy();
+    std::cout << ">> [УСПЕХ] Бронь подтверждена для " << guest->getFullName()
+              << " (" << nights << " ночей, итого: " << total.toString() << ").\n";
+}
+
+std::unique_ptr<Service> buildServiceByType(int sType) {
+    if (sType == 1) {
+        int hours = readInt("Часов спа: ", 1, MAX_SERVICE_QTY);
+        return std::make_unique<SpaService>("Спа-комплекс", Money(SPA_PRICE, Currency::RUB), hours);
+    }
+    if (sType == 2) {
+        return std::make_unique<FoodService>(
+            "Ресторанный сет", Money(FOOD_PRICE, Currency::RUB), askYesNo("Доставка в номер? (y/n): "));
+    }
+    if (sType == 3) {
+        int cnt = readInt("Количество комнат: ", 1, MAX_SERVICE_QTY);
+        return std::make_unique<CleaningService>("Уборка", Money(CLEANING_PRICE, Currency::RUB), cnt);
+    }
+    if (sType == 4) {
+        int items = readInt("Количество вещей: ", 1, MAX_SERVICE_QTY);
+        return std::make_unique<LaundryService>("Прачечная", Money(LAUNDRY_PRICE, Currency::RUB), items);
+    }
+    if (sType == 5) {
+        int people = readInt("Участников: ", 1, MAX_SERVICE_QTY);
+        return std::make_unique<ExcursionService>("Экскурсия", Money(EXCURSION_PRICE, Currency::RUB), people);
+    }
+    int km = readInt("Расстояние (км): ", 1, MAX_ROOM_NUMBER);
+    return std::make_unique<TransferService>("Трансфер", Money(TRANSFER_PRICE, Currency::RUB), km);
+}
+
+void handleOrderService(Hotel& hotel) {
+    if (hotel.getGuestManager().getGuestCount() == 0) {
+        std::cout << ">> [ВНИМАНИЕ] В базе нет гостей.\n";
+        return;
+    }
+    std::cout << "\n--- Каталог услуг ---\n"
+              << "1. Spa\n2. Еда\n3. Уборка\n4. Прачечная\n5. Экскурсия\n6. Трансфер\n";
+    int sType = readInt("Выберите услугу (1-6): ", 1, 6);
+    std::unique_ptr<Service> service = buildServiceByType(sType);
+
+    hotel.getGuestManager().printAllGuests();
+    Guest* guest = hotel.getGuestManager().findGuestById(Id(readInt("Числовой ID гостя: ", 1)));
+    Money cost = service->calculateCost();
+    hotel.getServiceManager().addOrder(ServiceOrder(guest->getId(), service->getId(), 1, cost));
+    std::cout << ">> [УСПЕХ] Услуга \"" << service->getName()
+              << "\" оформлена (" << cost.toString() << ").\n";
+}
+
+void handlePayment(Hotel& hotel) {
+    std::cout << "\n--- Оплата счёта ---\n1. Наличные\n2. Карта\n3. Онлайн\n";
+    int pType = readInt("Способ оплаты (1-3): ", 1, 3);
+    Money total(readDouble("Сумма (RUB): ", 1.0), Currency::RUB);
+    Date today(DEFAULT_TODAY_DAY, DEFAULT_TODAY_MONTH, DEFAULT_TODAY_YEAR);
+
+    Payment* payment = nullptr;
+    if (pType == 1) {
+        Money tendered(readDouble("Внесено (RUB): ", total.getAmount()), Currency::RUB);
+        payment = new CashPayment(total, today, tendered);
+    } else if (pType == 2) {
+        payment = new CardPayment(total, today, readString("16 цифр карты: "));
+    } else {
+        payment = new OnlinePayment(total, today, readString("Email для чека: "));
+    }
+
+    bool ok = payment->processPayment();
+    hotel.getPaymentManager().addPayment(payment);
+    std::cout << (ok ? ">> [УСПЕХ] " : ">> [ОТКЛОНЕНО] ") << payment->toString() << "\n";
+}
+
+void handleSummaryReport(Hotel& hotel) {
+    std::cout << "\nОтель: " << hotel.getHotelName()
+              << " (" << hotel.getStarRating() << "*)\n";
+    hotel.getReportManager().printSummaryReport(
+        hotel.getGuestManager(), hotel.getRoomManager(),
+        hotel.getBookingManager(), hotel.getPaymentManager());
+    hotel.getReportManager().printFreeRoomsReport(hotel.getRoomManager());
+}
+
+void dispatchMenuAction(Hotel& hotel, int choice) {
+    switch (choice) {
+    case 1: handleRegisterGuest(hotel); break;
+    case 2: hotel.getGuestManager().printAllGuests(); break;
+    case 3: handleAddRoom(hotel); break;
+    case 4: hotel.getRoomManager().printAllRooms(); break;
+    case 5: handleMakeReservation(hotel); break;
+    case 6: hotel.getBookingManager().printAllReservations(); break;
+    case 7: handleOrderService(hotel); break;
+    case 8: handlePayment(hotel); break;
+    case 9: handleSummaryReport(hotel); break;
+    case 0: std::cout << "Работа системы гостиницы завершена. До свидания!\n"; break;
+    default: std::cout << "Неизвестный пункт меню.\n"; break;
+    }
+}
+
+} // namespace
+
 int main() {
     initConsoleEncoding();
-
     Hotel hotel;
     hotel.setHotelName("Grand Royal Palace");
-    hotel.setStarRating(5);
+    hotel.setStarRating(HOTEL_STARS);
     hotel.setContactPhone("+375 (29) 111-22-33");
     hotel.setContactEmail("info@grandroyal.by");
-
-    std::cout << "[LOG] Отель \"" << hotel.getHotelName() << "\" ("
-              << hotel.getStarRating() << "*) успешно инициализирован.\n";
-
-    // 1. Демонстрационный номерной фонд (сразу готов к работе)
-    hotel.getRoomManager().addRoom(new StandardRoom(101, 2, RoomStatus::Available, Money(3500, Currency::RUB), true));
-    hotel.getRoomManager().addRoom(new LuxRoom(201, 2, RoomStatus::Available, Money(7500, Currency::RUB), true));
-    hotel.getRoomManager().addRoom(new SuiteRoom(301, 4, RoomStatus::Available, Money(15000, Currency::RUB), true));
-
-    // 2. Демонстрационные гости (чтобы сразу можно было проверить бронь)
-    {
-        RegularGuest g1;
-        g1.setFirstName("Александр");
-        g1.setLastName("Пушкин");
-        g1.setBirthDate(Date(6, 6, 1999));
-        g1.setGender(Gender::Male);
-        g1.setContacts(ContactInfo("+375291234567", "pushkin@mail.ru"));
-        g1.setPassportNumber("MP1234567");
-        g1.setPreferredLanguage("ru");
-        g1.setNotes("Вид на исторический центр");
-        g1.setVisitCount(3);
-        hotel.getGuestManager().addGuest(g1);
-
-        VipGuest g2;
-        g2.setFirstName("Елена");
-        g2.setLastName("Романова");
-        g2.setBirthDate(Date(12, 4, 1995));
-        g2.setGender(Gender::Female);
-        g2.setContacts(ContactInfo("+375299876543", "romanova@vip.com"));
-        g2.setPassportNumber("KB7654321");
-        g2.setPreferredLanguage("ru");
-        g2.setNotes("Постоянный почетный гость");
-        g2.setDiscountPercent(15);
-        hotel.getGuestManager().addGuest(g2);
-    }
+    seedDemoData(hotel);
 
     int choice = -1;
     while (choice != 0) {
         printMainMenu();
         std::string choiceStr;
-        if (!std::getline(std::cin, choiceStr)) continue;
+        if (!std::getline(std::cin, choiceStr)) {
+            break;
+        }
         std::stringstream ss(choiceStr);
-        if (!(ss >> choice)) continue;
-
+        if (!(ss >> choice)) {
+            continue;
+        }
         try {
-            switch (choice) {
-                case 1: { // 1. Регистрация гостя
-                    std::cout << "\n--- Регистрация нового гостя ---\n";
-                    std::cout << "1. Обычный гость (RegularGuest)\n";
-                    std::cout << "2. VIP-клиент с персональной скидкой (VipGuest)\n";
-                    std::cout << "3. Корпоративный клиент (CorporateGuest)\n";
-                    int gType = readInt("Выберите категорию (1-3): ", 1, 3);
-
-                    std::string first = readString("Имя: ");
-                    std::string last = readString("Фамилия: ");
-                    Date birth = inputDate("Дата рождения");
-
-                    std::cout << "Пол (1 - Мужской, 2 - Женский, 3 - Другой): ";
-                    int gGender = readInt("", 1, 3);
-                    Gender gender = Gender::Other;
-                    if (gGender == 1) gender = Gender::Male;
-                    else if (gGender == 2) gender = Gender::Female;
-
-                    std::string passport = readString("Номер паспорта: ");
-                    std::string phone = readString("Контактный телефон: ");
-                    std::string email = readString("Электронная почта: ");
-                    std::string lang = readString("Предпочитаемый язык (ru/en): ");
-                    std::string notes = readString("Примечания и пожелания: ");
-
-                    ContactInfo contacts(phone, email);
-
-                    if (gType == 2) {
-                        int discount = readInt("Процент персональной скидки (0-100%): ", 0, 100);
-                        VipGuest vip;
-                        vip.setFirstName(first);
-                        vip.setLastName(last);
-                        vip.setBirthDate(birth);
-                        vip.setGender(gender);
-                        vip.setContacts(contacts);
-                        vip.setPassportNumber(passport);
-                        vip.setPreferredLanguage(lang);
-                        vip.setNotes(notes);
-                        vip.setDiscountPercent(discount);
-
-                        hotel.getGuestManager().addGuest(vip);
-                        std::cout << "\n>> [УСПЕХ] VIP-клиент " << first << " " << last
-                                  << " зарегистрирован! Системный ID для бронирования: "
-                                  << vip.getId().getValue() << "\n";
-                    } else if (gType == 3) {
-                        std::string company = readString("Название организации: ");
-                        CorporateGuest corp;
-                        corp.setFirstName(first);
-                        corp.setLastName(last);
-                        corp.setBirthDate(birth);
-                        corp.setGender(gender);
-                        corp.setContacts(contacts);
-                        corp.setPassportNumber(passport);
-                        corp.setPreferredLanguage(lang);
-                        corp.setNotes(notes);
-                        corp.setCompanyName(company);
-
-                        hotel.getGuestManager().addGuest(corp);
-                        std::cout << "\n>> [УСПЕХ] Корпоративный клиент компании \"" << company
-                                  << "\" зарегистрирован! Системный ID для бронирования: "
-                                  << corp.getId().getValue() << "\n";
-                    } else {
-                        int visits = readInt("Число предыдущих посещений: ", 0, 1000);
-                        RegularGuest reg;
-                        reg.setFirstName(first);
-                        reg.setLastName(last);
-                        reg.setBirthDate(birth);
-                        reg.setGender(gender);
-                        reg.setContacts(contacts);
-                        reg.setPassportNumber(passport);
-                        reg.setPreferredLanguage(lang);
-                        reg.setNotes(notes);
-                        reg.setVisitCount(visits);
-
-                        hotel.getGuestManager().addGuest(reg);
-                        std::cout << "\n>> [УСПЕХ] Гость " << first << " " << last
-                                  << " зарегистрирован! Системный ID для бронирования: "
-                                  << reg.getId().getValue() << "\n";
-                    }
-                    break;
-                }
-
-                case 2: { // 2. Просмотр реестра гостей
-                    std::cout << "\n--- РЕЕСТР ЗАРЕГИСТРИРОВАННЫХ КЛИЕНТОВ ---\n";
-                    hotel.getGuestManager().printAllGuests();
-                    break;
-                }
-
-                case 3: { // 3. Добавление номеров
-                    std::cout << "\n--- Добавление номера в номерной фонд ---\n";
-                    std::cout << "1. Стандарт (StandardRoom)\n";
-                    std::cout << "2. Люкс с джакузи (LuxRoom)\n";
-                    std::cout << "3. Президентский люкс с бассейном (SuiteRoom)\n";
-                    std::cout << "4. Многокомнатные апартаменты (Apartment)\n";
-                    int rType = readInt("Выберите тип категории (1-4): ", 1, 4);
-
-                    int number = readInt("Номер комнаты (например, 102): ", 1, 9999);
-                    int capacity = readInt("Вместимость гостей: ", 1, 20);
-                    int floor = readInt("Этаж: ", 1, 100);
-                    double area = readDouble("Площадь помещения (кв. м): ", 10.0);
-                    double price = readDouble("Базовая стоимость за сутки (RUB): ", 100.0);
-
-                    Money baseCost(price, Currency::RUB);
-                    Room* newRoom = nullptr;
-
-                    if (rType == 2) {
-                        std::string ans = readString("Наличие гидромассажной ванны/джакузи (y/n): ");
-                        bool hasJacuzzi = (ans == "y" || ans == "Y" || ans == "д" || ans == "Д");
-                        newRoom = new LuxRoom(number, capacity, RoomStatus::Available, baseCost, hasJacuzzi);
-                    } else if (rType == 3) {
-                        std::string ans = readString("Наличие приватного бассейна (y/n): ");
-                        bool hasPool = (ans == "y" || ans == "Y" || ans == "д" || ans == "Д");
-                        newRoom = new SuiteRoom(number, capacity, RoomStatus::Available, baseCost, hasPool);
-                    } else if (rType == 4) {
-                        int roomsCount = readInt("Число изолированных комнат: ", 1, 10);
-                        newRoom = new Apartment(number, capacity, RoomStatus::Available, baseCost, roomsCount);
-                    } else {
-                        std::string ans = readString("Наличие балкона/террасы (y/n): ");
-                        bool hasBalcony = (ans == "y" || ans == "Y" || ans == "д" || ans == "Д");
-                        newRoom = new StandardRoom(number, capacity, RoomStatus::Available, baseCost, hasBalcony);
-                    }
-
-                    newRoom->setFloorNumber(floor);
-                    newRoom->setAreaSquareMeters(area);
-
-                    hotel.getRoomManager().addRoom(newRoom);
-                    std::cout << "\n>> [УСПЕХ] Номер #" << number << " добавлен в активный фонд отеля!\n";
-                    break;
-                }
-
-                case 4: { // 4. Показать все комнаты
-                    std::cout << "\n--- ТЕКУЩЕЕ СОСТОЯНИЕ НОМЕРНОГО ФОНДА ---\n";
-                    hotel.getRoomManager().printAllRooms();
-                    break;
-                }
-
-                case 5: { // 5. Наглядное оформление бронирования
-                    std::cout << "\n=======================================================\n";
-                    std::cout << "               ОФОРМЛЕНИЕ БРОНИРОВАНИЯ                 \n";
-                    std::cout << "=======================================================\n";
-
-                    if (hotel.getGuestManager().getGuestCount() == 0) {
-                        std::cout << ">> [ВНИМАНИЕ] В базе ещё нет гостей!\n";
-                        std::cout << ">> Сначала зарегистрируйте клиента через пункт меню [1].\n";
-                        break;
-                    }
-
-                    // 1. Показываем комнаты
-                    std::cout << "\n--- Доступные номера фонда: ---\n";
-                    hotel.getRoomManager().printAllRooms();
-                    int roomNum = readInt("Введите номер комнаты для брони: ", 1, 9999);
-
-                    Room* room = hotel.getRoomManager().findRoomByNumber(roomNum);
-                    if (room->getStatus() != RoomStatus::Available) {
-                        std::cout << ">> [Ошибка] Номер #" << roomNum << " занят или закрыт на уборку/ремонт!\n";
-                        break;
-                    }
-
-                    // 2. Показываем гостей
-                    std::cout << "\n--- Зарегистрированные клиенты отеля: ---\n";
-                    hotel.getGuestManager().printAllGuests();
-                    std::cout << "Подсказка: найдите нужного гостя выше и введите число из поля id=ID-X.\n";
-
-                    int guestIdNum = readInt("Введите числовой ID гостя (например, 1): ", 1);
-                    Guest* guest = hotel.getGuestManager().findGuestById(Id(guestIdNum));
-
-                    std::cout << "\nВыбран клиент: " << guest->getFirstName() << " " << guest->getLastName() << "\n";
-                    Date startDate = inputDate("Дата заселения");
-                    Date endDate = inputDate("Дата выселения");
-
-                    if (!(startDate < endDate)) {
-                        std::cout << ">> [Ошибка] Дата выезда не может быть раньше или равна дате заезда!\n";
-                        break;
-                    }
-
-                    int nights = startDate.daysBetween(endDate);
-                    Money total = room->calculatePrice().multiply(nights);
-
-                    hotel.getBookingManager().makeReservation(guest->getId(), room->getId(), startDate, endDate, total);
-                    room->setStatus(RoomStatus::Occupied);
-
-                    std::cout << "\n>> [УСПЕХ] Бронь подтверждена и внесена в журнал!\n";
-                    std::cout << ">> Номер: #" << roomNum << " | Ночей: " << nights << "\n";
-                    std::cout << ">> Период: с " << startDate.toString() << " по " << endDate.toString() << "\n";
-                    std::cout << ">> Итого к оплате: " << total.toString() << "\n";
-                    break;
-                }
-
-                case 6: { // 6. Список бронирований
-                    std::cout << "\n--- ЖУРНАЛ АКТИВНЫХ БРОНИРОВАНИЙ ---\n";
-                    if (hotel.getBookingManager().getReservationCount() == 0) {
-                        std::cout << "Активных бронирований пока нет.\n";
-                    } else {
-                        hotel.getBookingManager().printAllReservations();
-                    }
-                    break;
-                }
-
-                case 7: { // 7. Заказ услуги
-                    std::cout << "\n--- КАТАЛОГ ГОСТИНИЧНЫХ СЕРВИСОВ ---\n";
-                    if (hotel.getGuestManager().getGuestCount() == 0) {
-                        std::cout << ">> [ВНИМАНИЕ] В базе нет гостей для оформления счёта!\n";
-                        break;
-                    }
-
-                    std::cout << "1. Spa & Wellness массаж (SpaService)\n";
-                    std::cout << "2. Доставка еды и напитков в номер (FoodService)\n";
-                    std::cout << "3. Внеплановая уборка номера (CleaningService)\n";
-                    std::cout << "4. Услуги прачечной / химчистки (LaundryService)\n";
-                    std::cout << "5. Индивидуальная экскурсия по городу (ExcursionService)\n";
-                    std::cout << "6. Трансфер на автомобиле отеля (TransferService)\n";
-                    int sType = readInt("Выберите услугу (1-6): ", 1, 6);
-
-                    std::unique_ptr<Service> service;
-
-                    if (sType == 1) {
-                        int hours = readInt("Длительность сеанса (часов): ", 1, 12);
-                        service = std::make_unique<SpaService>("Спа-релакс комплекс", Money(2000, Currency::RUB), hours);
-                    } else if (sType == 2) {
-                        std::string ans = readString("Доставка непосредственно в апартаменты? (y/n): ");
-                        bool isRoom = (ans == "y" || ans == "Y" || ans == "д" || ans == "Д");
-                        service = std::make_unique<FoodService>("Ресторанный сет", Money(900, Currency::RUB), isRoom);
-                    } else if (sType == 3) {
-                        int rooms = readInt("Количество комнат для клининга: ", 1, 10);
-                        service = std::make_unique<CleaningService>("Клининг номеров", Money(750, Currency::RUB), rooms);
-                    } else if (sType == 4) {
-                        int items = readInt("Количество вещей: ", 1, 50);
-                        service = std::make_unique<LaundryService>("Стирка и глажка", Money(300, Currency::RUB), items);
-                    } else if (sType == 5) {
-                        int people = readInt("Количество участников: ", 1, 30);
-                        service = std::make_unique<ExcursionService>("Экскурсия", Money(1500, Currency::RUB), people);
-                    } else {
-                        double dist = readDouble("Расстояние поездки (км): ", 1.0);
-                        service = std::make_unique<TransferService>("Трансфер отеля", Money(120, Currency::RUB), dist);
-                    }
-
-                    Money cost = service->calculateCost();
-                    std::cout << ">> Выбран сервис: " << service->toString() << "\n";
-                    std::cout << ">> Рассчитанная стоимость: " << cost.toString() << "\n";
-
-                    std::cout << "\n--- Зарегистрированные гости: ---\n";
-                    hotel.getGuestManager().printAllGuests();
-                    int guestIdNum = readInt("Введите числовой ID клиента: ", 1);
-
-                    ServiceOrder order(Id(guestIdNum), service->getId(), 1, cost);
-                    hotel.getServiceManager().addOrder(order);
-                    std::cout << "\n>> [УСПЕХ] Заказ добавлен в чек клиента: " << order.toString() << "\n";
-                    break;
-                }
-
-                case 8: { // 8. Модуль оплаты
-                    std::cout << "\n--- КАССОВЫЙ МОДУЛЬ ПРИЁМА ПЛАТЕЖЕЙ ---\n";
-                    std::cout << "1. Наличный расчёт с выдачей сдачи (CashPayment)\n";
-                    std::cout << "2. Банковская карта (CardPayment)\n";
-                    std::cout << "3. Онлайн-платёж (OnlinePayment)\n";
-                    int pType = readInt("Выберите метод оплаты (1-3): ", 1, 3);
-
-                    // Показываем текущие бронирования для ориентира по ценам
-                    std::cout << "\nЖурнал бронирований для справки по суммам:\n";
-                    hotel.getBookingManager().printAllReservations();
-
-                    double amount = readDouble("Сумма к оплате (RUB): ", 1.0);
-                    Date today = inputDate("Дата расчёта");
-                    Money total(amount, Currency::RUB);
-
-                    Payment* payment = nullptr;
-
-                    if (pType == 1) {
-                        double given = readDouble("Внесено клиентом наличными (RUB): ", amount);
-                        double change = (given > amount) ? (given - amount) : 0.0;
-                        payment = new CashPayment(total, today, Money(change, Currency::RUB));
-                        payment->processPayment();
-                        hotel.getPaymentManager().addPayment(payment);
-
-                        std::cout << "\n>> [УСПЕХ] Платёж принят! Сдача клиенту: " << change << " RUB\n";
-                        std::cout << ">> " << payment->toString() << "\n";
-                    } else if (pType == 2) {
-                        std::string card = readString("Введите 16 цифр банковской карты: ");
-                        payment = new CardPayment(total, today, card);
-                        if (payment->processPayment()) {
-                            std::cout << "\n>> [УСПЕХ] Транзакция по банковской карте авторизована!\n";
-                        } else {
-                            std::cout << "\n>> [ОТКЛОНЕНО] Неверный номер карты!\n";
-                        }
-                        hotel.getPaymentManager().addPayment(payment);
-                        std::cout << ">> " << payment->toString() << "\n";
-                    } else {
-                        std::string email = readString("Email для отправки фискального чека: ");
-                        payment = new OnlinePayment(total, today, email);
-                        if (payment->processPayment()) {
-                            std::cout << "\n>> [УСПЕХ] Онлайн-платёж успешно проведён через интернет!\n";
-                        } else {
-                            std::cout << "\n>> [ОТКЛОНЕНО] Некорректный email адрес!\n";
-                        }
-                        hotel.getPaymentManager().addPayment(payment);
-                        std::cout << ">> " << payment->toString() << "\n";
-                    }
-                    break;
-                }
-
-                case 9: { // 9. Сводный отчёт
-                    std::cout << "\n--- СВОДНЫЙ ОПЕРАЦИОННЫЙ ОТЧЁТ ОТЕЛЯ ---\n";
-                    std::cout << "Отель: " << hotel.getHotelName()
-                              << " (" << hotel.getStarRating() << "*)\n";
-                    std::cout << "Контакты: " << hotel.getContactPhone() << " | " << hotel.getContactEmail() << "\n\n";
-
-                    hotel.getReportManager().printSummaryReport(
-                        hotel.getGuestManager(),
-                        hotel.getRoomManager(),
-                        hotel.getBookingManager(),
-                        hotel.getPaymentManager()
-                    );
-                    break;
-                }
-
-                case 0:
-                    std::cout << "Работа системы гостиницы завершена. До свидания!\n";
-                    break;
-
-                default:
-                    std::cout << "Неизвестный пункт меню. Повторите выбор.\n";
-                    break;
-            }
+            dispatchMenuAction(hotel, choice);
         } catch (const HotelException& e) {
-            std::cout << "\n>> [ОШИБКА БИЗНЕС-ЛОГИКИ] " << e.what() << "\n";
+            std::cout << ">> [ОШИБКА БИЗНЕС-ЛОГИКИ] " << e.what() << "\n";
         } catch (const std::exception& e) {
-            std::cout << "\n>> [СИСТЕМНАЯ ОШИБКА] " << e.what() << "\n";
+            std::cout << ">> [СИСТЕМНАЯ ОШИБКА] " << e.what() << "\n";
         }
     }
-
     return 0;
 }

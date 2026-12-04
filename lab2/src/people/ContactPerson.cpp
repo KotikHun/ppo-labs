@@ -42,6 +42,16 @@ void ContactPerson::setCompanyName(const string& companyName) {
     this->companyName = companyName;
 }
 
+void ContactPerson::updateContactPhone(const string& phone) {
+    ContactInfo updated = person.getContacts();
+    updated.setPhone(phone);
+    person.setContacts(updated);
+}
+
+bool ContactPerson::matchesCompany(const string& company) const {
+    return !companyName.empty() && companyName == company;
+}
+
 string ContactPerson::toString() const {
     stringstream ss;
     ss << "ContactPerson{" << person.toString()

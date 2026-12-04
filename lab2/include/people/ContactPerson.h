@@ -27,6 +27,9 @@ public:
     void setPerson(const Person& person);
     void setCompanyName(const std::string& companyName);
 
+    void updateContactPhone(const std::string& phone);
+    bool matchesCompany(const std::string& company) const;
+
     std::string toString() const;
 
     bool operator==(const ContactPerson& other) const;

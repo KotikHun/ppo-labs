@@ -26,6 +26,9 @@ public:
     void setTaxId(const std::string& taxId);
     void setAddress(const Address& address);
 
+    bool hasTaxId() const;
+    bool isInCity(const std::string& city) const;
+
     std::string toString() const;
     bool operator==(const Company& other) const;
     bool operator!=(const Company& other) const;

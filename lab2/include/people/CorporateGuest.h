@@ -27,6 +27,9 @@ public:
     std::string getCompanyName() const;
     void setCompanyName(const std::string& companyName);
 
+    bool belongsToCompany(const std::string& company) const;
+    int calculateCorporateDiscount() const;
+
     std::string toString() const override;
 
     bool operator==(const CorporateGuest& other) const;

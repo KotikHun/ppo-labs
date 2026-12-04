@@ -2,24 +2,19 @@
 
 using namespace std;
 
-PaymentManager::PaymentManager() {}
-
-PaymentManager::~PaymentManager() {
-    for (size_t i = 0; i < payments.size(); ++i) {
-        delete payments[i];
-    }
-}
+PaymentManager::PaymentManager() = default;
+PaymentManager::~PaymentManager() = default;
 
 void PaymentManager::addPayment(Payment* payment) {
     if (payment != nullptr) {
-        payments.push_back(payment);
+        payments.emplace_back(payment);
     }
 }
 
 Payment* PaymentManager::findPaymentById(const Id& id) {
-    for (size_t i = 0; i < payments.size(); ++i) {
-        if (payments[i]->getId() == id) {
-            return payments[i];
+    for (const auto& payment : payments) {
+        if (payment->getId() == id) {
+            return payment.get();
         }
     }
     throw InvalidPaymentException("Payment not found.");
@@ -27,13 +22,23 @@ Payment* PaymentManager::findPaymentById(const Id& id) {
 
 void PaymentManager::processPayment(const Id& id) {
     Payment* p = findPaymentById(id);
-    p->processPayment(); // Вызывается полиморфный метод!
+    p->processPayment();
+}
+
+size_t PaymentManager::countCompletedPayments() const {
+    size_t count = 0;
+    for (const auto& payment : payments) {
+        if (payment->getStatus() == PaymentStatus::Success) {
+            count++;
+        }
+    }
+    return count;
 }
 
 void PaymentManager::printAllPayments() const {
     cout << "--- All Payments ---" << endl;
-    for (size_t i = 0; i < payments.size(); ++i) {
-        cout << payments[i]->toString() << endl;
+    for (const auto& payment : payments) {
+        cout << payment->toString() << endl;
     }
 }
 

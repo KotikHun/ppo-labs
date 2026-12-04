@@ -27,6 +27,19 @@ bool Invoice::getIsPaid() const { return isPaid; }
 
 void Invoice::markAsPaid() { isPaid = true; }
 
+void Invoice::addCharge(const Money& extra) {
+    if (extra.isPositive()) {
+        amount = amount.add(extra);
+    }
+}
+
+bool Invoice::isOverdue(const Date& currentDate, int graceDays) const {
+    if (isPaid || graceDays < 0) {
+        return false;
+    }
+    return currentDate > issueDate.addDays(graceDays);
+}
+
 string Invoice::toString() const {
     stringstream ss;
     ss << "Invoice{id=" << id.toString() << ", res=" << reservationId.toString()

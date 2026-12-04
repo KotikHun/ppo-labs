@@ -21,6 +21,14 @@ Comment Feedback::getComment() const { return comment; }
 Date Feedback::getFeedbackDate() const { return feedbackDate; }
 string Feedback::getChannel() const { return channel; }
 
+bool Feedback::isRecent(const Date& currentDate, int maxDays) const {
+    if (maxDays < 0) {
+        return false;
+    }
+    int diff = feedbackDate.daysBetween(currentDate);
+    return diff >= 0 && diff <= maxDays;
+}
+
 string Feedback::toString() const {
     stringstream ss;
     ss << "Feedback{" << channel << ", " << comment.toString() << "}";

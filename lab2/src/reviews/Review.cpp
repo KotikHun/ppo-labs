@@ -26,6 +26,10 @@ Rating Review::getRating() const { return rating; }
 Comment Review::getComment() const { return comment; }
 Date Review::getReviewDate() const { return reviewDate; }
 
+bool Review::isPositiveReview() const {
+    return rating.isPositive();
+}
+
 string Review::toString() const {
     stringstream ss;
     ss << "Review{guest=" << guestId.toString() << ", rating=" << rating.toString()

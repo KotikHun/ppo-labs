@@ -22,7 +22,9 @@ public:
     
     Reservation* findReservationById(const Id& id);
     void cancelReservation(const Id& id);
-    
+    size_t getActiveReservationCount() const;
+    bool hasActiveReservationForRoom(const Id& roomId) const;
+
     void printAllReservations() const;
     size_t getReservationCount() const;
 };

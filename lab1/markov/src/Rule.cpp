@@ -26,11 +26,11 @@ Rule& Rule::operator=(const Rule& other) {
     return *this;
 }
 
-string Rule::getLeft() const {
+const string& Rule::getLeft() const {
     return left;
 }
 
-string Rule::getRight() const {
+const string& Rule::getRight() const {
     return right;
 }
 

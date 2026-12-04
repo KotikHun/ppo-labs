@@ -23,6 +23,9 @@ public:
     Date getCheckInDate() const;
     std::string getEmployeeName() const;
 
+    bool isOnScheduledDate(const Date& scheduledStart) const;
+    bool hasAssignedEmployee() const;
+
     std::string toString() const;
     
     friend std::ostream& operator<<(std::ostream& os, const CheckIn& ci);

@@ -42,6 +42,16 @@ Money ServiceOrder::getTotalCost() const { return totalCost; }
 
 void ServiceOrder::setStatus(ServiceStatus status) { this->status = status; }
 
+void ServiceOrder::cancelOrder() {
+    if (status != ServiceStatus::Completed) {
+        status = ServiceStatus::Cancelled;
+    }
+}
+
+bool ServiceOrder::isCompleted() const {
+    return status == ServiceStatus::Completed;
+}
+
 string ServiceOrder::toString() const {
     stringstream ss;
     ss << "ServiceOrder{id=" << id.toString()

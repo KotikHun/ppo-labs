@@ -39,6 +39,8 @@ public:
     void setNotes(const std::string& n);
 
     void addLoyaltyPoints(int points);
+    bool redeemLoyaltyPoints(int points);
+    bool hasPassport() const;
 
     std::string toString() const override;
 

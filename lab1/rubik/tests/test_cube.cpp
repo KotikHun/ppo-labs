@@ -74,6 +74,15 @@ TEST(CubeTest, RotateUChangesSolvedState) {
     EXPECT_FALSE(c.isSolved());
 }
 
+TEST(CubeTest, RotateFChangesSolvedStateAndInverts) {
+    Cube c;
+    Cube solved;
+    c.rotateFace(4, true);
+    EXPECT_FALSE(c.isSolved());
+    c.rotateFace(4, false);
+    EXPECT_TRUE(c == solved);
+}
+
 TEST(CubeTest, RandomizeMakesUnsolved) {
     Cube c;
     c.randomize();

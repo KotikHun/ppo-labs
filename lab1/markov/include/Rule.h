@@ -22,8 +22,8 @@ public:
     Rule& operator=(const Rule& other);
     ~Rule();
 
-    std::string getLeft() const;
-    std::string getRight() const;
+    const std::string& getLeft() const;
+    const std::string& getRight() const;
     bool getIsFinal() const;
 
     bool isApplicable(const std::string& tape) const;

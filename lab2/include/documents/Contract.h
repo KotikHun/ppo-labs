@@ -17,6 +17,7 @@ public:
     void setGuestId(const Id& guestId);
 
     bool isValid(const Date& currentDate) const override;
+    bool belongsToGuest(const Id& targetGuestId) const;
     std::string toString() const override;
     friend std::ostream& operator<<(std::ostream& os, const Contract& c);
 };

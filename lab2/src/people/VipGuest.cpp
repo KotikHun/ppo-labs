@@ -14,12 +14,14 @@ VipGuest::VipGuest(const string& firstName,
                    Gender gender,
                    const string& passportNumber,
                    int discountPercent)
-    : Guest(firstName, lastName, birthDate, contacts, gender, passportNumber),
+    : Person(firstName, lastName, birthDate, contacts, gender),
+      Guest(firstName, lastName, birthDate, contacts, gender, passportNumber),
       discountPercent(discountPercent) {
 }
 
 VipGuest::VipGuest(const VipGuest& other)
-    : Guest(other),
+    : Person(other),
+      Guest(other),
       discountPercent(other.discountPercent) {
 }
 
@@ -41,6 +43,21 @@ int VipGuest::getDiscountPercent() const {
 
 void VipGuest::setDiscountPercent(int discountPercent) {
     this->discountPercent = discountPercent;
+}
+
+Money VipGuest::applyDiscount(const Money& price) const {
+    return price.applyDiscountPercent(static_cast<double>(discountPercent));
+}
+
+void VipGuest::upgradeDiscount(int delta) {
+    constexpr int MAX_DISCOUNT = 50;
+    if (delta <= 0) {
+        return;
+    }
+    discountPercent += delta;
+    if (discountPercent > MAX_DISCOUNT) {
+        discountPercent = MAX_DISCOUNT;
+    }
 }
 
 string VipGuest::toString() const {

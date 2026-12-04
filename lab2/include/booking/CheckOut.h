@@ -23,6 +23,9 @@ public:
     Date getCheckOutDate() const;
     bool getRoomCleaned() const;
 
+    void markRoomCleaned();
+    bool isReadyForNextGuest() const;
+
     std::string toString() const;
     
     friend std::ostream& operator<<(std::ostream& os, const CheckOut& co);

@@ -49,6 +49,18 @@ void Employee::setSalary(double salary) { this->salary = salary; }
 void Employee::setDepartment(const string& dept) { this->department = dept; }
 void Employee::setHireDate(const Date& date) { this->hireDate = date; }
 
+double Employee::calculateAnnualSalary() const {
+    constexpr int MONTHS_PER_YEAR = 12;
+    return salary * MONTHS_PER_YEAR;
+}
+
+int Employee::getYearsOfService(const Date& currentDate) const {
+    if (!hireDate.isValid() || !currentDate.isValid() || currentDate < hireDate) {
+        return 0;
+    }
+    return currentDate.getYear() - hireDate.getYear();
+}
+
 string Employee::toString() const {
     stringstream ss;
     ss << "Employee{" << Person::toString()

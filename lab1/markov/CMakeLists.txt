@@ -46,6 +46,7 @@ add_executable(markov_tests
         tests/test_alphabet.cpp
         tests/test_rule.cpp
         tests/test_markov_algorithm.cpp
+        tests/test_console_menu.cpp
 )
 target_include_directories(markov_tests PRIVATE include)
 target_link_libraries(markov_tests PRIVATE markov_lib gtest gtest_main)

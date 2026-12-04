@@ -28,6 +28,15 @@ void Rating::setScore(int score) {
     }
 }
 
+bool Rating::isPositive() const {
+    constexpr int POSITIVE_THRESHOLD = 4;
+    return score >= POSITIVE_THRESHOLD;
+}
+
+bool Rating::isValidScore() const {
+    return score >= MIN_RATING && score <= MAX_RATING;
+}
+
 string Rating::toString() const {
     stringstream ss;
     ss << score << "/" << MAX_RATING;

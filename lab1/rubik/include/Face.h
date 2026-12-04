@@ -27,6 +27,7 @@ public:
 
     void rotateClockwise();
     void rotateCounterClockwise();
+    bool isUniform() const;
 
     bool operator==(const Face& other) const;
     bool operator!=(const Face& other) const;
