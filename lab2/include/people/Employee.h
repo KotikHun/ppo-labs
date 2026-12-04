@@ -42,6 +42,9 @@ public:
     void setDepartment(const std::string& dept);
     void setHireDate(const Date& date);
 
+    double calculateAnnualSalary() const;
+    int getYearsOfService(const Date& currentDate) const;
+
     std::string toString() const override;
 
     bool operator==(const Employee& other) const;

@@ -28,6 +28,8 @@ public:
     bool getIsPaid() const;
 
     void markAsPaid();
+    void addCharge(const Money& extra);
+    bool isOverdue(const Date& currentDate, int graceDays) const;
 
     std::string toString() const;
     friend std::ostream& operator<<(std::ostream& os, const Invoice& i);

@@ -29,6 +29,10 @@ public:
 
     void setCheckOutDate(const Date& checkOutDate);
 
+    void extendStay(int extraDays);
+    int getDurationDays() const;
+    bool isCurrentlyActive(const Date& currentDate) const;
+
     std::string toString() const;
     bool operator==(const Stay& other) const;
     bool operator!=(const Stay& other) const;

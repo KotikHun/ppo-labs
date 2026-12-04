@@ -28,6 +28,9 @@ public:
     Money add(const Money& other) const;
     Money subtract(const Money& other) const;
     Money multiply(double factor) const;
+    Money applyDiscountPercent(double percent) const;
+    bool isZero() const;
+    bool isPositive() const;
 
     std::string toString() const;
 

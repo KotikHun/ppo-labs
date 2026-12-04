@@ -16,6 +16,7 @@ public:
     void setVisaType(const std::string& visaType);
 
     bool isValid(const Date& currentDate) const override;
+    bool isTouristVisa() const;
     std::string toString() const override;
     friend std::ostream& operator<<(std::ostream& os, const Visa& v);
 };

@@ -25,6 +25,7 @@ public:
     int getValue() const;
     void setValue(int value);
 
+    bool isAssigned() const;
     std::string toString() const;
 
     bool operator==(const Id& other) const;

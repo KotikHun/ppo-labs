@@ -38,6 +38,10 @@ public:
     void setDescription(const std::string& desc);
     void setIsAvailable(bool available);
 
+    void enable();
+    void disable();
+    Money calculateTotalForQuantity(int qty) const;
+
     virtual Money calculateCost() const = 0;
     virtual std::string toString() const;
 

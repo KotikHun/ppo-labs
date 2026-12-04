@@ -32,6 +32,14 @@ void Document::setDocumentNumber(const string& documentNumber) { this->documentN
 void Document::setIssueDate(const Date& issueDate) { this->issueDate = issueDate; }
 void Document::setExpiryDate(const Date& expiryDate) { this->expiryDate = expiryDate; }
 
+bool Document::isExpired(const Date& currentDate) const {
+    return !isValid(currentDate);
+}
+
+int Document::daysUntilExpiry(const Date& currentDate) const {
+    return currentDate.daysBetween(expiryDate);
+}
+
 string Document::toString() const {
     stringstream ss;
     ss << "Document{id=" << id.toString() << ", number=" << documentNumber

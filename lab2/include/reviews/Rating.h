@@ -18,6 +18,9 @@ public:
     int getScore() const;
     void setScore(int score);
 
+    bool isPositive() const;
+    bool isValidScore() const;
+
     std::string toString() const;
     bool operator==(const Rating& other) const;
     bool operator!=(const Rating& other) const;

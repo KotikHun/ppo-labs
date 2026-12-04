@@ -28,6 +28,9 @@ public:
     void setEmail(const std::string& email);
 
     bool isValid() const;
+    bool hasPhone() const;
+    bool hasEmail() const;
+    std::string maskPhone() const;
     std::string toString() const;
 
     bool operator==(const ContactInfo& other) const;

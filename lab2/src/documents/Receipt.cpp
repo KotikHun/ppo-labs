@@ -21,6 +21,10 @@ bool Receipt::isValid(const Date& currentDate) const {
     return currentDate < expiryDate || currentDate == expiryDate;
 }
 
+bool Receipt::exceedsAmount(const Money& threshold) const {
+    return totalAmount > threshold;
+}
+
 string Receipt::toString() const {
     stringstream ss;
     ss << "Receipt{" << Document::toString() << ", amount=" << totalAmount.toString() << "}";

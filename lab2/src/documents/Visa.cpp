@@ -21,6 +21,10 @@ bool Visa::isValid(const Date& currentDate) const {
     return currentDate < expiryDate || currentDate == expiryDate;
 }
 
+bool Visa::isTouristVisa() const {
+    return visaType == "Tourist" || visaType == "tourist";
+}
+
 string Visa::toString() const {
     stringstream ss;
     ss << "Visa{" << Document::toString() << ", type=" << visaType << "}";

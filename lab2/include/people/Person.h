@@ -48,6 +48,10 @@ public:
     void setContacts(const ContactInfo& contacts);
     void setGender(Gender gender);
 
+    std::string getFullName() const;
+    int calculateAge(const Date& currentDate) const;
+    bool isBirthday(const Date& currentDate) const;
+
     virtual std::string toString() const;
 
     bool operator==(const Person& other) const;

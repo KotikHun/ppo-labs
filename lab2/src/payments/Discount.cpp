@@ -28,6 +28,14 @@ Money Discount::apply(const Money& amount) const {
     return amount.multiply(factor);
 }
 
+bool Discount::isValidDiscount() const {
+    return percent >= 0 && percent <= static_cast<int>(PERCENT_MAX);
+}
+
+Money Discount::calculateSavings(const Money& amount) const {
+    return amount.multiply(percent / PERCENT_MAX);
+}
+
 string Discount::toString() const {
     stringstream ss;
     ss << "Discount{" << description << ", " << percent << "%}";

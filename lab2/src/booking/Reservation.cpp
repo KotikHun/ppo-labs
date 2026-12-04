@@ -56,6 +56,23 @@ void Reservation::pay(const Money& amount) {
     totalAmount = totalAmount.subtract(amount);
 }
 
+void Reservation::confirm() {
+    status = BookingStatus::Confirmed;
+}
+
+void Reservation::cancel() {
+    status = BookingStatus::Cancelled;
+}
+
+bool Reservation::isActive() const {
+    return status != BookingStatus::Cancelled && status != BookingStatus::Completed;
+}
+
+int Reservation::getNightsCount() const {
+    int diff = startDate.daysBetween(endDate);
+    return diff > 0 ? diff : 0;
+}
+
 string Reservation::toString() const {
     stringstream ss;
     ss << "Reservation{id=" << id.toString()
@@ -76,6 +93,7 @@ ostream& operator<<(ostream& os, const Reservation& r) {
 
 istream& operator>>(istream& is, Reservation& r) {
     int gId, rId;
+    (void)r;
     is >> gId >> rId;
     return is;
 }

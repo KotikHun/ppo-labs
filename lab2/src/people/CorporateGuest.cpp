@@ -14,12 +14,14 @@ CorporateGuest::CorporateGuest(const string& firstName,
                                Gender gender,
                                const string& passportNumber,
                                const string& companyName)
-    : Guest(firstName, lastName, birthDate, contacts, gender, passportNumber),
+    : Person(firstName, lastName, birthDate, contacts, gender),
+      Guest(firstName, lastName, birthDate, contacts, gender, passportNumber),
       companyName(companyName) {
 }
 
 CorporateGuest::CorporateGuest(const CorporateGuest& other)
-    : Guest(other),
+    : Person(other),
+      Guest(other),
       companyName(other.companyName) {
 }
 
@@ -41,6 +43,15 @@ string CorporateGuest::getCompanyName() const {
 
 void CorporateGuest::setCompanyName(const string& companyName) {
     this->companyName = companyName;
+}
+
+bool CorporateGuest::belongsToCompany(const string& company) const {
+    return !companyName.empty() && companyName == company;
+}
+
+int CorporateGuest::calculateCorporateDiscount() const {
+    constexpr int CORPORATE_DISCOUNT_PERCENT = 10;
+    return companyName.empty() ? 0 : CORPORATE_DISCOUNT_PERCENT;
 }
 
 string CorporateGuest::toString() const {

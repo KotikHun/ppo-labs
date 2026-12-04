@@ -37,6 +37,9 @@ public:
     void setConstructionYear(int year);
     void setDescription(const std::string& desc);
 
+    bool isMultiStory() const;
+    int estimateTotalCapacity(int avgRoomsPerFloor) const;
+
     std::string toString() const;
 
     bool operator==(const Building& other) const;

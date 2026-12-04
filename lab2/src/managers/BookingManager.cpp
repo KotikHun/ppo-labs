@@ -49,6 +49,25 @@ void BookingManager::cancelReservation(const Id& id) {
     res->setStatus(BookingStatus::Cancelled);
 }
 
+size_t BookingManager::getActiveReservationCount() const {
+    size_t count = 0;
+    for (const auto& res : reservations) {
+        if (res.getStatus() != BookingStatus::Cancelled) {
+            count++;
+        }
+    }
+    return count;
+}
+
+bool BookingManager::hasActiveReservationForRoom(const Id& roomId) const {
+    for (const auto& res : reservations) {
+        if (res.getRoomId() == roomId && res.getStatus() != BookingStatus::Cancelled) {
+            return true;
+        }
+    }
+    return false;
+}
+
 void BookingManager::printAllReservations() const {
     cout << "--- All Reservations ---" << endl;
     for (size_t i = 0; i < reservations.size(); ++i) {

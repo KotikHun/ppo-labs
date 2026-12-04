@@ -17,6 +17,7 @@ public:
     void setTotalAmount(const Money& totalAmount);
 
     bool isValid(const Date& currentDate) const override;
+    bool exceedsAmount(const Money& threshold) const;
     std::string toString() const override;
     friend std::ostream& operator<<(std::ostream& os, const Receipt& r);
 };

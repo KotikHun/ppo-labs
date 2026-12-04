@@ -33,6 +33,8 @@ public:
 
     // Чисто виртуальный метод: проверка, действителен ли документ на текущую дату
     virtual bool isValid(const Date& currentDate) const = 0;
+    bool isExpired(const Date& currentDate) const;
+    int daysUntilExpiry(const Date& currentDate) const;
 
     virtual std::string toString() const;
 

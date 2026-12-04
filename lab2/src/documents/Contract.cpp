@@ -21,6 +21,10 @@ bool Contract::isValid(const Date& currentDate) const {
     return currentDate < expiryDate || currentDate == expiryDate;
 }
 
+bool Contract::belongsToGuest(const Id& targetGuestId) const {
+    return guestId == targetGuestId;
+}
+
 string Contract::toString() const {
     stringstream ss;
     ss << "Contract{" << Document::toString() << ", guest=" << guestId.toString() << "}";

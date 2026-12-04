@@ -24,6 +24,14 @@ void Company::setName(const string& name) { this->name = name; }
 void Company::setTaxId(const string& taxId) { this->taxId = taxId; }
 void Company::setAddress(const Address& address) { this->address = address; }
 
+bool Company::hasTaxId() const {
+    return !taxId.empty();
+}
+
+bool Company::isInCity(const string& city) const {
+    return address.matchesCity(city);
+}
+
 string Company::toString() const {
     stringstream ss;
     ss << "Company{" << name << ", taxId=" << taxId << "}";

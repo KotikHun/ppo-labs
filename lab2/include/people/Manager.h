@@ -33,6 +33,8 @@ public:
     std::string getDepartment() const;
     void setDepartment(const std::string& department);
 
+    bool canApproveDiscount(int requestedPercent) const;
+
     std::string toString() const override;
 
     friend std::ostream& operator<<(std::ostream& os, const Manager& m);

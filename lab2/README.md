@@ -16,8 +16,8 @@
 - **Финансы и платежи (`payments`):** абстрактный платёж (`Payment`) и способы оплаты (`CashPayment`, `CardPayment`, `OnlinePayment`), счета (`Invoice`), сезонные тарифы (`Tariff`), скидки (`Discount`), статусы платежей (`PaymentStatus`).
 - **Документооборот (`documents`):** абстрактный документ с проверкой срока действия (`Document`) и конкретные документы (`Passport`, `Visa`, `Contract`, `Receipt`).
 - **Отзывы и обращения (`reviews`):** оценки (`Rating`), комментарии (`Comment`), отзывы гостей (`Review`), обратная связь (`Feedback`), жалобы (`Complaint`).
-- **Исключения предметной области (`exceptions`):** единая иерархия доменных исключений на базе `HotelException` (`std::runtime_error`), покрывающая ошибки бронирования, заселения, оплаты, валидации дат, документов и поиска сущностей.
-- **Менеджеры и фасад (`managers`, `Hotel`):** сервисные менеджеры (`GuestManager`, `RoomManager`, `BookingManager`, `ServiceManager`, `PaymentManager`, `StaffManager`, `ReportManager`) и фасадный класс `Hotel` (агрегация менеджеров и приватное наследование от `Logger` с `using`-директивой).
+- **Исключения предметной области (`exceptions`):** единая иерархия из 15 доменных исключений на базе `HotelException` (`std::runtime_error`), покрывающая ошибки бронирования, заселения, оплаты, валидации дат, документов и поиска сущностей.
+- **Менеджеры и фасад (`managers`, `Hotel`):** сервисные менеджеры (`GuestManager`, `RoomManager`, `BookingManager`, `ServiceManager`, `PaymentManager`, `StaffManager`, `ReportManager`) на базе `std::unique_ptr` без срезки и утечек памяти, а также фасадный класс `Hotel` (агрегация менеджеров и приватное наследование от `Logger` с `using`-директивой).
 
 ---
 
@@ -28,7 +28,7 @@ lab2/
 ├── include/                         # Заголовочные файлы (.h)
 │   ├── Hotel.h                      # Фасадный класс системы отеля
 │   ├── core/                        # Базовые типы: Id, Date, Money, Address, ContactInfo, Logger, enum-ы
-│   ├── exceptions/                  # Иерархия исключений: HotelException и 13 дочерних исключений
+│   ├── exceptions/                  # Иерархия исключений: HotelException и 14 дочерних исключений
 │   ├── people/                      # Person, Guest (3 подкласса), Employee (5 подклассов), ContactPerson
 │   ├── rooms/                       # Room (4 подкласса), Building, Floor, RoomCategory, RoomStatus
 │   ├── booking/                     # Bookable, Payable, Reservation, Stay, CheckIn, CheckOut, Company, GuestGroup
@@ -36,7 +36,7 @@ lab2/
 │   ├── payments/                    # Payment (3 подкласса), Invoice, Tariff, Discount, PaymentStatus
 │   ├── documents/                   # Document (Passport, Visa, Contract, Receipt)
 │   ├── reviews/                     # Rating, Comment, Review, Feedback, Complaint
-│   └── managers/                    # Менеджеры подсистем и RoomNotFoundException
+│   └── managers/                    # Менеджеры подсистем (GuestManager, RoomManager, BookingManager и др.)
 ├── src/                             # Реализации классов (.cpp) по соответствующим модулям
 │   ├── Hotel.cpp
 │   ├── core/
@@ -48,7 +48,7 @@ lab2/
 │   ├── documents/
 │   ├── reviews/
 │   └── managers/
-├── tests/                           # Unit-тесты (GoogleTest) по модулям и интеграционные наборы
+├── tests/                           # Unit-тесты (GoogleTest) по модулям и доменным сценариям
 │   ├── core/
 │   ├── people/
 │   ├── rooms/
@@ -59,7 +59,7 @@ lab2/
 │   ├── reviews/
 │   ├── managers/
 │   └── test_*.cpp
-├── main.cpp                         # Интерактивное консольное меню (CLI)
+├── main.cpp                         # Модульное интерактивное консольное меню (CLI)
 ├── CMakeLists.txt                   # Конфигурация сборки CMake
 ├── Doxyfile                         # Конфигурация Doxygen
 └── README.md                        # Документация проекта
@@ -73,73 +73,73 @@ lab2/
 
 | № | Модуль | Класс | Поля | Методы | Ассоциации и наследование |
 |---|---|---|---|---|---|
-| — | `exceptions` / `managers` | Исключения (15) | 0 | 1–2 | `HotelException` и 14 наследников (`CapacityExceededException`, `RoomNotFoundException` и др.) |
-| 1 | `core` | `Id` | 2 | 14 | — |
+| — | `exceptions` | Исключения (15) | 0 | 1–2 | `HotelException` и 14 наследников (`CapacityExceededException`, `RoomNotFoundException` и др.) |
+| 1 | `core` | `Id` | 2 | 15 | — |
 | 2 | `core` | `Date` | 3 | 27 | — |
-| 3 | `core` | `Money` | 2 | 19 | `Currency` |
-| 4 | `core` | `Address` | 4 | 20 | — |
-| 5 | `core` | `ContactInfo` | 2 | 17 | — |
+| 3 | `core` | `Money` | 2 | 22 | `Currency` |
+| 4 | `core` | `Address` | 4 | 22 | — |
+| 5 | `core` | `ContactInfo` | 2 | 20 | — |
 | 6 | `core` | `Logger` | 0 | 2 | — |
-| 7 | `people` | `Person` | 6 | 23 | `Id`, `Date`, `ContactInfo`, `Gender` |
-| 8 | `people` | `Guest` | 4 | 21 | `Person`, `Date`, `ContactInfo`, `Gender` |
-| 9 | `people` | `RegularGuest` | 1 | 13 | `Guest`, `Date`, `ContactInfo`, `Gender` |
-| 10 | `people` | `VipGuest` | 1 | 12 | `Guest`, `Date`, `ContactInfo`, `Gender` |
-| 11 | `people` | `CorporateGuest` | 1 | 12 | `Guest`, `Date`, `ContactInfo`, `Gender` |
-| 12 | `people` | `Employee` | 4 | 19 | `Person`, `Id`, `Date`, `ContactInfo`, `Gender` |
-| 13 | `people` | `Administrator` | 1 | 10 | `Employee`, `Date`, `ContactInfo`, `Gender` |
-| 14 | `people` | `Manager` | 1 | 10 | `Employee`, `Guest`, `Date`, `ContactInfo`, `Gender` |
-| 15 | `people` | `Maid` | 1 | 11 | `Employee`, `Date`, `ContactInfo`, `Gender` |
-| 16 | `people` | `Chef` | 1 | 10 | `Employee`, `Date`, `ContactInfo`, `Gender` |
-| 17 | `people` | `SecurityGuard` | 1 | 10 | `Employee`, `Date`, `ContactInfo`, `Gender` |
-| 18 | `people` | `ContactPerson` | 2 | 14 | `Person` |
-| 19 | `rooms` | `Room` | 8 | 26 | `Id`, `Money`, `RoomCategory`, `RoomStatus` |
+| 7 | `people` | `Person` | 6 | 26 | `Id`, `Date`, `ContactInfo`, `Gender` |
+| 8 | `people` | `Guest` | 4 | 23 | `Person`, `Date`, `ContactInfo`, `Gender` |
+| 9 | `people` | `RegularGuest` | 1 | 15 | `Guest`, `Date`, `ContactInfo`, `Gender` |
+| 10 | `people` | `VipGuest` | 1 | 14 | `Guest`, `Date`, `ContactInfo`, `Gender`, `Money` |
+| 11 | `people` | `CorporateGuest` | 1 | 14 | `Guest`, `Date`, `ContactInfo`, `Gender` |
+| 12 | `people` | `Employee` | 4 | 21 | `Person`, `Id`, `Date`, `ContactInfo`, `Gender` |
+| 13 | `people` | `Administrator` | 1 | 11 | `Employee`, `Date`, `ContactInfo`, `Gender` |
+| 14 | `people` | `Manager` | 1 | 11 | `Employee`, `Guest`, `Date`, `ContactInfo`, `Gender` |
+| 15 | `people` | `Maid` | 1 | 13 | `Employee`, `Date`, `ContactInfo`, `Gender` |
+| 16 | `people` | `Chef` | 1 | 11 | `Employee`, `Date`, `ContactInfo`, `Gender` |
+| 17 | `people` | `SecurityGuard` | 1 | 11 | `Employee`, `Date`, `ContactInfo`, `Gender` |
+| 18 | `people` | `ContactPerson` | 2 | 16 | `Person` |
+| 19 | `rooms` | `Room` | 8 | 30 | `Id`, `Money`, `RoomCategory`, `RoomStatus` |
 | 20 | `rooms` | `StandardRoom` | 1 | 11 | `Room`, `Money`, `RoomStatus` |
 | 21 | `rooms` | `LuxRoom` | 1 | 11 | `Room`, `Money`, `RoomStatus` |
 | 22 | `rooms` | `SuiteRoom` | 1 | 11 | `Room`, `Money`, `RoomStatus` |
 | 23 | `rooms` | `Apartment` | 1 | 11 | `Room`, `Money`, `RoomStatus` |
-| 24 | `rooms` | `Floor` | 3 | 16 | — |
-| 25 | `rooms` | `Building` | 6 | 22 | `Address` |
+| 24 | `rooms` | `Floor` | 3 | 18 | — |
+| 25 | `rooms` | `Building` | 6 | 24 | `Address` |
 | 26 | `booking` | `Bookable` | 0 | 3 | `Date` |
 | 27 | `booking` | `Payable` | 0 | 3 | `Money` |
-| 28 | `booking` | `Reservation` | 9 | 23 | `Bookable`, `Payable`, `Id`, `Date`, `Money`, `BookingStatus` |
-| 29 | `booking` | `Stay` | 4 | 14 | `Id`, `Date` |
-| 30 | `booking` | `CheckIn` | 3 | 10 | `Id`, `Date` |
-| 31 | `booking` | `CheckOut` | 3 | 10 | `Id`, `Date` |
-| 32 | `booking` | `Company` | 3 | 16 | `Address` |
-| 33 | `booking` | `GuestGroup` | 3 | 15 | `Id` |
-| 34 | `services` | `Service` | 6 | 21 | `Id`, `Money`, `ServiceCategory` |
+| 28 | `booking` | `Reservation` | 9 | 27 | `Bookable`, `Payable`, `Id`, `Date`, `Money`, `BookingStatus` |
+| 29 | `booking` | `Stay` | 4 | 17 | `Id`, `Date` |
+| 30 | `booking` | `CheckIn` | 3 | 12 | `Id`, `Date` |
+| 31 | `booking` | `CheckOut` | 3 | 12 | `Id`, `Date` |
+| 32 | `booking` | `Company` | 3 | 18 | `Address` |
+| 33 | `booking` | `GuestGroup` | 3 | 18 | `Id` |
+| 34 | `services` | `Service` | 6 | 24 | `Id`, `Money`, `ServiceCategory` |
 | 35 | `services` | `CleaningService` | 1 | 10 | `Service`, `Money` |
 | 36 | `services` | `FoodService` | 1 | 10 | `Service`, `Money` |
 | 37 | `services` | `TransferService` | 1 | 10 | `Service`, `Money` |
 | 38 | `services` | `ExcursionService` | 1 | 10 | `Service`, `Money` |
 | 39 | `services` | `SpaService` | 1 | 10 | `Service`, `Money` |
 | 40 | `services` | `LaundryService` | 1 | 10 | `Service`, `Money` |
-| 41 | `services` | `ServiceOrder` | 6 | 16 | `Id`, `Money`, `ServiceStatus` |
-| 42 | `payments` | `Payment` | 5 | 17 | `Id`, `Money`, `Date`, `PaymentStatus` |
+| 41 | `services` | `ServiceOrder` | 6 | 18 | `Id`, `Money`, `ServiceStatus` |
+| 42 | `payments` | `Payment` | 5 | 20 | `Id`, `Money`, `Date`, `PaymentStatus` |
 | 43 | `payments` | `CashPayment` | 1 | 10 | `Payment`, `Money`, `Date` |
 | 44 | `payments` | `CardPayment` | 1 | 10 | `Payment`, `Money`, `Date` |
 | 45 | `payments` | `OnlinePayment` | 1 | 10 | `Payment`, `Money`, `Date` |
-| 46 | `payments` | `Invoice` | 5 | 13 | `Id`, `Date`, `Money` |
-| 47 | `payments` | `Tariff` | 3 | 11 | `Money`, `Season` |
-| 48 | `payments` | `Discount` | 2 | 10 | `Money` |
-| 49 | `documents` | `Document` | 4 | 17 | `Id`, `Date` |
-| 50 | `documents` | `Passport` | 1 | 10 | `Document`, `Date` |
-| 51 | `documents` | `Visa` | 1 | 10 | `Document`, `Date` |
-| 52 | `documents` | `Contract` | 1 | 10 | `Document`, `Id`, `Date` |
-| 53 | `documents` | `Receipt` | 1 | 10 | `Document`, `Date`, `Money` |
-| 54 | `reviews` | `Rating` | 1 | 11 | — |
-| 55 | `reviews` | `Comment` | 2 | 13 | — |
-| 56 | `reviews` | `Review` | 5 | 12 | `Id`, `Rating`, `Comment`, `Date` |
-| 57 | `reviews` | `Feedback` | 3 | 10 | `Comment`, `Date` |
-| 58 | `reviews` | `Complaint` | 5 | 13 | `Id`, `Comment` |
-| 59 | `managers` | `GuestManager` | 1 | 7 | `Guest`, `Id` |
-| 60 | `managers` | `RoomManager` | 1 | 8 | `Room`, `Id`, `RoomStatus` |
-| 61 | `managers` | `BookingManager` | 1 | 7 | `Reservation`, `Id`, `Date`, `Money` |
+| 46 | `payments` | `Invoice` | 5 | 15 | `Id`, `Date`, `Money` |
+| 47 | `payments` | `Tariff` | 3 | 13 | `Money`, `Season` |
+| 48 | `payments` | `Discount` | 2 | 12 | `Money` |
+| 49 | `documents` | `Document` | 4 | 19 | `Id`, `Date` |
+| 50 | `documents` | `Passport` | 1 | 11 | `Document`, `Date` |
+| 51 | `documents` | `Visa` | 1 | 11 | `Document`, `Date` |
+| 52 | `documents` | `Contract` | 1 | 11 | `Document`, `Id`, `Date` |
+| 53 | `documents` | `Receipt` | 1 | 11 | `Document`, `Date`, `Money` |
+| 54 | `reviews` | `Rating` | 1 | 13 | — |
+| 55 | `reviews` | `Comment` | 2 | 15 | — |
+| 56 | `reviews` | `Review` | 5 | 13 | `Id`, `Rating`, `Comment`, `Date` |
+| 57 | `reviews` | `Feedback` | 3 | 11 | `Comment`, `Date` |
+| 58 | `reviews` | `Complaint` | 5 | 15 | `Id`, `Comment` |
+| 59 | `managers` | `GuestManager` | 1 | 12 | `Guest`, `Id` |
+| 60 | `managers` | `RoomManager` | 1 | 12 | `Room`, `Id`, `RoomStatus` |
+| 61 | `managers` | `BookingManager` | 1 | 9 | `Reservation`, `Id`, `Date`, `Money` |
 | 62 | `managers` | `ServiceManager` | 1 | 7 | `ServiceOrder`, `Id` |
-| 63 | `managers` | `PaymentManager` | 1 | 7 | `Payment`, `Id` |
-| 64 | `managers` | `StaffManager` | 1 | 7 | `Employee`, `Id` |
+| 63 | `managers` | `PaymentManager` | 1 | 10 | `Payment`, `Id` |
+| 64 | `managers` | `StaffManager` | 1 | 10 | `Employee`, `Id` |
 | 65 | `managers` | `ReportManager` | 0 | 4 | `GuestManager`, `RoomManager`, `BookingManager`, `PaymentManager` |
-| 66 | `(root)` | `Hotel` | 11 | 17 | `Logger`, `GuestManager`, `RoomManager`, `BookingManager`, `ServiceManager`, `PaymentManager`, `StaffManager`, `ReportManager` |
+| 66 | `(root)` | `Hotel` | 11 | 19 | `Logger`, `GuestManager`, `RoomManager`, `BookingManager`, `ServiceManager`, `PaymentManager`, `StaffManager`, `ReportManager` |
 
 ---
 
@@ -170,9 +170,11 @@ lab2/
 | Классы (доменные, интерфейсы, менеджеры и исключения) | 81 |
 | Перечисления (`enum class`) | 9 |
 | Поля классов | 160 |
-| Методы (включая конструкторы и операторы) | 841 |
-| Ассоциации и связи наследования | 180 |
+| Методы всего (включая конструкторы, операторы, геттеры/сеттеры) | 942 |
+| Содержательные методы предметной области (без конструкторов, операторов, геттеров/сеттеров и `toString`) | 148 |
+| Ассоциации и связи наследования | 181 |
 | Классы исключений | 15 |
+| Unit-тесты (GoogleTest) / покрытие строк `src/` | 93 / 92.49% |
 
 ---
 
@@ -239,5 +241,5 @@ doxygen Doxyfile
 1. Сборку проекта и тестов в Debug-режиме с включённым покрытием (`-DENABLE_COVERAGE=ON`).
 2. Запуск всех unit-тестов (`lab2_tests`).
 3. Контроль покрытия кода (`gcovr --fail-under-line 90` по каталогу `src/`).
-4. Статический анализ кода (`cppcheck --enable=warning,performance,portability`).
+4. Статический анализ кода (`cppcheck --enable=warning,performance,portability --error-exitcode=1`).
 5. Сборку Release-артефакта (`lab2_app`) и публикацию в GitHub Releases при пуше тега `v*`.

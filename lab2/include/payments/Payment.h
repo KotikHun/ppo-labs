@@ -34,6 +34,10 @@ public:
     void setStatus(PaymentStatus status);
     void setTransactionCode(const std::string& code);
 
+    bool isCompleted() const;
+    void failPayment();
+    void refund();
+
     virtual bool processPayment() = 0;
     virtual std::string toString() const;
 

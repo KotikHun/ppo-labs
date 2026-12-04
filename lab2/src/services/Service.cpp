@@ -42,6 +42,16 @@ void Service::setBaseCost(const Money& baseCost) { this->baseCost = baseCost; }
 void Service::setDescription(const string& desc) { this->description = desc; }
 void Service::setIsAvailable(bool available) { this->isAvailable = available; }
 
+void Service::enable() { isAvailable = true; }
+void Service::disable() { isAvailable = false; }
+
+Money Service::calculateTotalForQuantity(int qty) const {
+    if (qty <= 0 || !isAvailable) {
+        return Money(0.0, baseCost.getCurrency());
+    }
+    return calculateCost().multiply(static_cast<double>(qty));
+}
+
 string Service::toString() const {
     stringstream ss;
     ss << "Service{id=" << id.toString() << ", name=" << name << ", cost=" << baseCost.toString() << "}";

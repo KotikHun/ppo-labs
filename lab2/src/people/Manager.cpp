@@ -51,6 +51,11 @@ void Manager::setDepartment(const string& department) {
     this->department = department;
 }
 
+bool Manager::canApproveDiscount(int requestedPercent) const {
+    constexpr int MAX_MANAGER_DISCOUNT = 30;
+    return requestedPercent >= 0 && requestedPercent <= MAX_MANAGER_DISCOUNT;
+}
+
 string Manager::toString() const {
     stringstream ss;
     ss << "Manager{"

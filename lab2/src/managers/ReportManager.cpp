@@ -20,11 +20,6 @@ void ReportManager::printSummaryReport(GuestManager& gm, RoomManager& rm, Bookin
 }
 
 void ReportManager::printFreeRoomsReport(RoomManager& rm) const {
-    cout << "--- Available Rooms Report ---" << endl;
-    // Здесь мы не можем легко перебрать все комнаты,
-    // так как RoomManager не отдает вектор напрямую.
-    // Для простоты в этой лабе мы просто выведем список всех комнат.
-    // В реальном проекте мы бы добавили метод getRooms() в RoomManager.
-    cout << "(Для детального отчета нужен прямой доступ к списку номеров)" << endl;
-    rm.printAllRooms();
+    cout << "--- Available Rooms Report (" << rm.getAvailableRoomCount() << ") ---" << endl;
+    rm.printAvailableRooms();
 }

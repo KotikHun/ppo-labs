@@ -20,6 +20,8 @@ public:
     int getPercent() const;
 
     Money apply(const Money& amount) const;
+    bool isValidDiscount() const;
+    Money calculateSavings(const Money& amount) const;
 
     std::string toString() const;
     friend std::ostream& operator<<(std::ostream& os, const Discount& d);

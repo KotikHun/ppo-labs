@@ -28,6 +28,8 @@ public:
     int getVisitCount() const;
     void setVisitCount(int visitCount);
     void incrementVisitCount();
+    std::string getLoyaltyTier() const;
+    bool qualifiesForFreeUpgrade() const;
 
     std::string toString() const override;
 

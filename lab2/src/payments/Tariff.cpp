@@ -25,6 +25,17 @@ Money Tariff::apply(const Money& basePrice) const {
     return basePrice.multiply(multiplier);
 }
 
+bool Tariff::isApplicableForSeason(Season targetSeason) const {
+    return season == targetSeason;
+}
+
+Money Tariff::calculateStayCost(const Money& nightlyBase, int nights) const {
+    if (nights <= 0) {
+        return Money(0.0, nightlyBase.getCurrency());
+    }
+    return apply(nightlyBase).multiply(static_cast<double>(nights));
+}
+
 string Tariff::toString() const {
     stringstream ss;
     ss << "Tariff{" << name << ", mult=" << multiplier << "}";

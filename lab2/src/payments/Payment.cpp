@@ -34,6 +34,20 @@ string Payment::getTransactionCode() const { return transactionCode; }
 void Payment::setStatus(PaymentStatus status) { this->status = status; }
 void Payment::setTransactionCode(const string& code) { this->transactionCode = code; }
 
+bool Payment::isCompleted() const {
+    return status == PaymentStatus::Success;
+}
+
+void Payment::failPayment() {
+    status = PaymentStatus::Failed;
+}
+
+void Payment::refund() {
+    if (status == PaymentStatus::Success) {
+        status = PaymentStatus::Refunded;
+    }
+}
+
 string Payment::toString() const {
     stringstream ss;
     ss << "Payment{id=" << id.toString() << ", amount=" << amount.toString()

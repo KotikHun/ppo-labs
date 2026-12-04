@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Guest.h"
+#include "Money.h"
 #include <string>
 #include <iostream>
 
@@ -26,6 +27,9 @@ public:
 
     int getDiscountPercent() const;
     void setDiscountPercent(int discountPercent);
+
+    Money applyDiscount(const Money& price) const;
+    void upgradeDiscount(int delta);
 
     std::string toString() const override;
 

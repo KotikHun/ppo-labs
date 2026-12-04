@@ -22,6 +22,10 @@ bool Passport::isValid(const Date& currentDate) const {
     return currentDate < expiryDate || currentDate == expiryDate;
 }
 
+bool Passport::matchesNumber(const string& number) const {
+    return !documentNumber.empty() && documentNumber == number;
+}
+
 string Passport::toString() const {
     stringstream ss;
     ss << "Passport{" << Document::toString() << ", country=" << country << "}";

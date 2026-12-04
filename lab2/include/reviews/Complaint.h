@@ -27,6 +27,8 @@ public:
     bool getIsResolved() const;
 
     void resolve();
+    void escalate();
+    void reopen();
 
     std::string toString() const;
     friend std::ostream& operator<<(std::ostream& os, const Complaint& c);

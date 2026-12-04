@@ -2,35 +2,28 @@
 
 using namespace std;
 
-RoomManager::RoomManager() {
-}
-
-RoomManager::~RoomManager() {
-    // Поскольку мы храним указатели, нам нужно их удалить, чтобы не было утечек!
-    for (size_t i = 0; i < rooms.size(); ++i) {
-        delete rooms[i];
-    }
-}
+RoomManager::RoomManager() = default;
+RoomManager::~RoomManager() = default;
 
 void RoomManager::addRoom(Room* room) {
     if (room != nullptr) {
-        rooms.push_back(room);
+        rooms.emplace_back(room);
     }
 }
 
 Room* RoomManager::findRoomById(const Id& id) {
-    for (size_t i = 0; i < rooms.size(); ++i) {
-        if (rooms[i]->getId() == id) {
-            return rooms[i];
+    for (const auto& room : rooms) {
+        if (room->getId() == id) {
+            return room.get();
         }
     }
     throw RoomNotFoundException("Room with this ID was not found.");
 }
 
 Room* RoomManager::findRoomByNumber(int number) {
-    for (size_t i = 0; i < rooms.size(); ++i) {
-        if (rooms[i]->getRoomNumber() == number) {
-            return rooms[i];
+    for (const auto& room : rooms) {
+        if (room->getRoomNumber() == number) {
+            return room.get();
         }
     }
     throw RoomNotFoundException("Room with this number was not found.");
@@ -41,11 +34,30 @@ void RoomManager::changeRoomStatus(const Id& id, RoomStatus newStatus) {
     room->setStatus(newStatus);
 }
 
+size_t RoomManager::getAvailableRoomCount() const {
+    size_t count = 0;
+    for (const auto& room : rooms) {
+        if (room->getStatus() == RoomStatus::Available) {
+            count++;
+        }
+    }
+    return count;
+}
+
+void RoomManager::printAvailableRooms() const {
+    cout << "--- Available Rooms ---" << endl;
+    for (const auto& room : rooms) {
+        if (room->getStatus() == RoomStatus::Available) {
+            cout << room->toString() << endl;
+        }
+    }
+    cout << "-----------------------" << endl;
+}
+
 void RoomManager::printAllRooms() const {
     cout << "--- All Rooms ---" << endl;
-    for (size_t i = 0; i < rooms.size(); ++i) {
-        // Благодаря виртуальному toString() выведется правильный тип (StandardRoom, LuxRoom и т.д.)
-        cout << rooms[i]->toString() << endl; 
+    for (const auto& room : rooms) {
+        cout << room->toString() << endl;
     }
     cout << "-----------------" << endl;
 }

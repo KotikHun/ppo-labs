@@ -21,6 +21,14 @@ Id CheckOut::getReservationId() const { return reservationId; }
 Date CheckOut::getCheckOutDate() const { return checkOutDate; }
 bool CheckOut::getRoomCleaned() const { return roomCleaned; }
 
+void CheckOut::markRoomCleaned() {
+    roomCleaned = true;
+}
+
+bool CheckOut::isReadyForNextGuest() const {
+    return roomCleaned;
+}
+
 string CheckOut::toString() const {
     stringstream ss;
     ss << "CheckOut{res=" << reservationId.toString() << ", date=" << checkOutDate.toString()

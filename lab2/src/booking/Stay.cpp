@@ -25,6 +25,21 @@ Date Stay::getCheckOutDate() const { return checkOutDate; }
 
 void Stay::setCheckOutDate(const Date& checkOutDate) { this->checkOutDate = checkOutDate; }
 
+void Stay::extendStay(int extraDays) {
+    if (extraDays > 0) {
+        checkOutDate = checkOutDate.addDays(extraDays);
+    }
+}
+
+int Stay::getDurationDays() const {
+    int diff = checkInDate.daysBetween(checkOutDate);
+    return diff > 0 ? diff : 0;
+}
+
+bool Stay::isCurrentlyActive(const Date& currentDate) const {
+    return currentDate >= checkInDate && currentDate <= checkOutDate;
+}
+
 string Stay::toString() const {
     stringstream ss;
     ss << "Stay{guest=" << guestId.toString() << ", room=" << roomId.toString()

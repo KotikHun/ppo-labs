@@ -21,6 +21,14 @@ Id CheckIn::getReservationId() const { return reservationId; }
 Date CheckIn::getCheckInDate() const { return checkInDate; }
 string CheckIn::getEmployeeName() const { return employeeName; }
 
+bool CheckIn::isOnScheduledDate(const Date& scheduledStart) const {
+    return checkInDate == scheduledStart;
+}
+
+bool CheckIn::hasAssignedEmployee() const {
+    return !employeeName.empty();
+}
+
 string CheckIn::toString() const {
     stringstream ss;
     ss << "CheckIn{res=" << reservationId.toString() << ", date=" << checkInDate.toString()

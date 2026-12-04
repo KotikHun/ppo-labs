@@ -42,8 +42,8 @@
 - **Документация:** Doxygen (`lab1/rubik/docs/html/index.html`).
 
 ### Lab 2: Система управления отелем (`lab2`)
-- **Архитектура:** 10 модулей (`core`, `people`, `rooms`, `booking`, `services`, `payments`, `documents`, `reviews`, `exceptions`, `managers`) и фасад `Hotel`, 81 класс (включая 15 классов исключений) и 9 перечислений (`enum class`), интерактивное консольное меню (`main.cpp`).
-- **Тесты и покрытие:** 89 unit-тестов (GoogleTest), контроль покрытия `gcovr >= 90%`.
+- **Архитектура:** 10 модулей (`core`, `people`, `rooms`, `booking`, `services`, `payments`, `documents`, `reviews`, `exceptions`, `managers`) и фасад `Hotel`, 81 класс (включая 15 классов исключений) и 9 перечислений (`enum class`), более 140 содержательных доменных методов, интерактивное консольное меню (`main.cpp`).
+- **Тесты и покрытие:** 93 unit-теста (GoogleTest), покрытие строк `lab2/src/` ~92.5% (контроль `gcovr >= 90%`).
 - Подробное описание предметной области, таблица классов и инструкции по запуску вынесены в [`lab2/README.md`](lab2/README.md).
 
 ## Сборка, тесты и CI/CD

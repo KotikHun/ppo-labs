@@ -13,12 +13,14 @@ RegularGuest::RegularGuest(const string& firstName,
                            const ContactInfo& contacts,
                            Gender gender,
                            const string& passportNumber)
-    : Guest(firstName, lastName, birthDate, contacts, gender, passportNumber),
+    : Person(firstName, lastName, birthDate, contacts, gender),
+      Guest(firstName, lastName, birthDate, contacts, gender, passportNumber),
       visitCount(0) {
 }
 
 RegularGuest::RegularGuest(const RegularGuest& other)
-    : Guest(other),
+    : Person(other),
+      Guest(other),
       visitCount(other.visitCount) {
 }
 
@@ -44,6 +46,23 @@ void RegularGuest::setVisitCount(int visitCount) {
 
 void RegularGuest::incrementVisitCount() {
     visitCount++;
+}
+
+string RegularGuest::getLoyaltyTier() const {
+    constexpr int GOLD_VISITS = 10;
+    constexpr int SILVER_VISITS = 3;
+    if (visitCount >= GOLD_VISITS) {
+        return "Gold";
+    }
+    if (visitCount >= SILVER_VISITS) {
+        return "Silver";
+    }
+    return "Bronze";
+}
+
+bool RegularGuest::qualifiesForFreeUpgrade() const {
+    constexpr int UPGRADE_THRESHOLD = 5;
+    return visitCount >= UPGRADE_THRESHOLD;
 }
 
 string RegularGuest::toString() const {

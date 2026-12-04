@@ -47,6 +47,11 @@ public:
     void setAreaSquareMeters(double area);
     void setFloorNumber(int floor);
 
+    bool isAvailable() const;
+    void occupy();
+    void release();
+    bool canAccommodate(int guests) const;
+
     virtual Money calculatePrice() const = 0;
     virtual std::string toString() const;
 

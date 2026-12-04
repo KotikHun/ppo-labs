@@ -73,6 +73,23 @@ bool ContactInfo::isValid() const {
     return true;
 }
 
+bool ContactInfo::hasPhone() const {
+    return !phone.empty();
+}
+
+bool ContactInfo::hasEmail() const {
+    return !email.empty();
+}
+
+string ContactInfo::maskPhone() const {
+    constexpr size_t VISIBLE_DIGITS = 4;
+    if (phone.size() <= VISIBLE_DIGITS) {
+        return phone;
+    }
+    return string(phone.size() - VISIBLE_DIGITS, '*')
+         + phone.substr(phone.size() - VISIBLE_DIGITS);
+}
+
 string ContactInfo::toString() const {
     stringstream ss;
     ss << phone << " | " << email;

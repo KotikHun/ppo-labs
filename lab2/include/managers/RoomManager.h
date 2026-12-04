@@ -2,15 +2,16 @@
 
 #include "Room.h"
 #include "RoomNotFoundException.h"
-#include <vector>
 #include <iostream>
+#include <memory>
+#include <vector>
 
 /**
  * @brief Manages all rooms in the hotel.
  */
 class RoomManager {
 private:
-    std::vector<Room*> rooms; // Храним указатели из-за полиморфизма!
+    std::vector<std::unique_ptr<Room>> rooms;
 
 public:
     RoomManager();
@@ -21,9 +22,11 @@ public:
     void addRoom(Room* room);
     Room* findRoomById(const Id& id);
     Room* findRoomByNumber(int number);
-    
+
     void changeRoomStatus(const Id& id, RoomStatus newStatus);
+    size_t getAvailableRoomCount() const;
+    void printAvailableRooms() const;
     void printAllRooms() const;
-    
+
     size_t getRoomCount() const;
 };

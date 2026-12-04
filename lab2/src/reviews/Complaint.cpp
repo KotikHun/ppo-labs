@@ -28,6 +28,17 @@ bool Complaint::getIsResolved() const { return isResolved; }
 
 void Complaint::resolve() { isResolved = true; }
 
+void Complaint::escalate() {
+    constexpr int MAX_PRIORITY = 3;
+    if (priority < MAX_PRIORITY) {
+        priority++;
+    }
+}
+
+void Complaint::reopen() {
+    isResolved = false;
+}
+
 string Complaint::toString() const {
     stringstream ss;
     ss << "Complaint{guest=" << guestId.toString() << ", priority=" << priority

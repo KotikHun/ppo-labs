@@ -29,6 +29,19 @@ void Floor::setNumber(int number) { this->number = number; }
 void Floor::setRoomsCount(int roomsCount) { this->roomsCount = roomsCount; }
 void Floor::setDescription(const string& description) { this->description = description; }
 
+bool Floor::hasCapacityFor(int requestedRooms) const {
+    return requestedRooms > 0 && requestedRooms <= roomsCount;
+}
+
+double Floor::estimateOccupancyRate(int occupiedRooms) const {
+    constexpr double FULL_PERCENT = 100.0;
+    if (roomsCount <= 0 || occupiedRooms <= 0) {
+        return 0.0;
+    }
+    int bounded = occupiedRooms > roomsCount ? roomsCount : occupiedRooms;
+    return (static_cast<double>(bounded) / roomsCount) * FULL_PERCENT;
+}
+
 string Floor::toString() const {
     stringstream ss;
     ss << "Floor{" << number << ", rooms=" << roomsCount << ", " << description << "}";

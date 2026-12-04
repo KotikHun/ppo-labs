@@ -22,6 +22,8 @@ public:
     Date getFeedbackDate() const;
     std::string getChannel() const;
 
+    bool isRecent(const Date& currentDate, int maxDays) const;
+
     std::string toString() const;
     friend std::ostream& operator<<(std::ostream& os, const Feedback& f);
 };

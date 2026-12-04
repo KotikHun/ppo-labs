@@ -27,6 +27,9 @@ public:
     void setRoomsCount(int roomsCount);
     void setDescription(const std::string& description);
 
+    bool hasCapacityFor(int requestedRooms) const;
+    double estimateOccupancyRate(int occupiedRooms) const;
+
     std::string toString() const;
 
     bool operator==(const Floor& other) const;

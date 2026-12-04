@@ -36,6 +36,9 @@ public:
     void setStreet(const std::string& street);
     void setHouse(const std::string& house);
 
+    bool isComplete() const;
+    bool matchesCity(const std::string& targetCity) const;
+
     std::string toString() const;
 
     bool operator==(const Address& other) const;
