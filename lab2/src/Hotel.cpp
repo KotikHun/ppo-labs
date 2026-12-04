@@ -5,11 +5,11 @@ using namespace std;
 Hotel::Hotel()
     : hotelName("Grand Hotel"), starRating(5),
       contactPhone("+1234567890"), contactEmail("info@grandhotel.com") {
-    log("Hotel system initialized.");
+    Logger::log("Hotel system initialized.");
 }
 
 Hotel::~Hotel() {
-    log("Hotel system shut down.");
+    Logger::log("Hotel system shut down.");
 }
 
 GuestManager& Hotel::getGuestManager() { return guestMgr; }
