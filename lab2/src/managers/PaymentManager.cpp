@@ -68,12 +68,19 @@ size_t PaymentManager::countCompletedPayments() const {
 
 void PaymentManager::printAllPayments() const {
     cout << "\n--- Журнал платежей (" << payments.size() << ") ---\n";
+    if (payments.empty()) {
+        cout << "  Платежей пока нет.\n";
+    }
     for (const auto& payment : payments) {
         cout << "  [" << payment->getId().toString() << "] "
              << paymentMethodToRu(*payment)
              << " | Сумма: " << payment->getAmount().toString()
              << " | Дата: " << payment->getPaymentDate().toString()
-             << " | Статус: " << paymentStatusToRu(payment->getStatus()) << "\n";
+             << " | Статус: " << paymentStatusToRu(payment->getStatus());
+        if (!payment->getTransactionCode().empty() && payment->getTransactionCode() != "TXN-000") {
+            cout << " | Назначение: " << payment->getTransactionCode();
+        }
+        cout << "\n";
     }
     cout << "-----------------------------------\n";
 }

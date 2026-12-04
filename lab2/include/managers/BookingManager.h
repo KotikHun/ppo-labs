@@ -26,5 +26,6 @@ public:
     bool hasActiveReservationForRoom(const Id& roomId) const;
 
     void printAllReservations() const;
+    const std::vector<Reservation>& getReservations() const;
     size_t getReservationCount() const;
 };

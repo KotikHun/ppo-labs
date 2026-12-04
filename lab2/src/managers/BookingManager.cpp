@@ -90,3 +90,7 @@ void BookingManager::printAllReservations() const {
 size_t BookingManager::getReservationCount() const {
     return reservations.size();
 }
+
+const std::vector<Reservation>& BookingManager::getReservations() const {
+    return reservations;
+}

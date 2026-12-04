@@ -271,9 +271,12 @@ TEST(DomainBehaviorsTest, ManagersPrintRussianCoverage) {
     bm.makeReservation(Id(2), Id(11), Date(1, 5, 2026), Date(2, 5, 2026), Money(200, Currency::RUB));
     bm.findReservationById(Id(before2.getValue() + 1))->cancel();
     bm.printAllReservations();
+    EXPECT_EQ(bm.getReservations().size(), 2u);
 
     PaymentManager pm;
+    pm.printAllPayments();
     auto* c = new CashPayment(Money(100, Currency::RUB), Date(1, 5, 2026), Money(10, Currency::RUB));
+    c->setTransactionCode("Res ID-1");
     c->processPayment();
     auto* card = new CardPayment(Money(100, Currency::RUB), Date(1, 5, 2026), "");
     card->processPayment();
@@ -294,6 +297,7 @@ TEST(DomainBehaviorsTest, ManagersPrintRussianCoverage) {
     sm.addOrder(ord2);
     sm.addOrder(ord3);
     sm.printAllOrders();
+    EXPECT_EQ(sm.getOrders().size(), 3u);
 
     ReportManager rep;
     rep.printSummaryReport(gm, rm, bm, pm);

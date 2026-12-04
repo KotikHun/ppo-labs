@@ -51,3 +51,7 @@ void ServiceManager::printAllOrders() const {
 size_t ServiceManager::getOrderCount() const {
     return orders.size();
 }
+
+const std::vector<ServiceOrder>& ServiceManager::getOrders() const {
+    return orders;
+}

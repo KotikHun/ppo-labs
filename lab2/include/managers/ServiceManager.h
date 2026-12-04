@@ -19,5 +19,6 @@ public:
     void completeOrder(const Id& id);
     
     void printAllOrders() const;
+    const std::vector<ServiceOrder>& getOrders() const;
     size_t getOrderCount() const;
 };
