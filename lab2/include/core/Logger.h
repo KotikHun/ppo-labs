@@ -11,6 +11,6 @@ public:
     virtual ~Logger() = default;
 
     void log(const std::string& message) const {
-        std::cout << "[LOG] " << message << std::endl;
+        std::cout << "[СИСТЕМА] " << message << std::endl;
     }
 };

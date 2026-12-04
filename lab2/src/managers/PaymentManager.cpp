@@ -1,6 +1,37 @@
 #include "PaymentManager.h"
+#include "CardPayment.h"
+#include "CashPayment.h"
+#include "OnlinePayment.h"
+#include <string>
 
 using namespace std;
+
+namespace {
+
+const char* paymentStatusToRu(PaymentStatus status) {
+    switch (status) {
+    case PaymentStatus::Pending: return "Ожидает";
+    case PaymentStatus::Success: return "Успешно";
+    case PaymentStatus::Failed: return "Отклонён";
+    case PaymentStatus::Refunded: return "Возврат";
+    }
+    return "Неизвестно";
+}
+
+string paymentMethodToRu(const Payment& payment) {
+    if (const auto* cash = dynamic_cast<const CashPayment*>(&payment)) {
+        return "Наличные (сдача: " + cash->getChangeGiven().toString() + ")";
+    }
+    if (dynamic_cast<const CardPayment*>(&payment) != nullptr) {
+        return "Банковская карта";
+    }
+    if (const auto* online = dynamic_cast<const OnlinePayment*>(&payment)) {
+        return "Онлайн (" + online->getEmail() + ")";
+    }
+    return "Платёж";
+}
+
+} // namespace
 
 PaymentManager::PaymentManager() = default;
 PaymentManager::~PaymentManager() = default;
@@ -17,7 +48,7 @@ Payment* PaymentManager::findPaymentById(const Id& id) {
             return payment.get();
         }
     }
-    throw InvalidPaymentException("Payment not found.");
+    throw InvalidPaymentException("Платёж не найден.");
 }
 
 void PaymentManager::processPayment(const Id& id) {
@@ -36,10 +67,15 @@ size_t PaymentManager::countCompletedPayments() const {
 }
 
 void PaymentManager::printAllPayments() const {
-    cout << "--- All Payments ---" << endl;
+    cout << "\n--- Журнал платежей (" << payments.size() << ") ---\n";
     for (const auto& payment : payments) {
-        cout << payment->toString() << endl;
+        cout << "  [" << payment->getId().toString() << "] "
+             << paymentMethodToRu(*payment)
+             << " | Сумма: " << payment->getAmount().toString()
+             << " | Дата: " << payment->getPaymentDate().toString()
+             << " | Статус: " << paymentStatusToRu(payment->getStatus()) << "\n";
     }
+    cout << "-----------------------------------\n";
 }
 
 size_t PaymentManager::getPaymentCount() const {

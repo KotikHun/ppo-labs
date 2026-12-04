@@ -17,7 +17,7 @@ Employee* StaffManager::findEmployeeById(const Id& id) {
             return emp.get();
         }
     }
-    throw GuestNotFoundException("Employee not found.");
+    throw GuestNotFoundException("Сотрудник не найден.");
 }
 
 void StaffManager::removeEmployee(const Id& id) {
@@ -27,7 +27,7 @@ void StaffManager::removeEmployee(const Id& id) {
             return;
         }
     }
-    throw GuestNotFoundException("Employee not found.");
+    throw GuestNotFoundException("Сотрудник не найден.");
 }
 
 double StaffManager::calculateTotalPayroll() const {
@@ -39,10 +39,13 @@ double StaffManager::calculateTotalPayroll() const {
 }
 
 void StaffManager::printAllEmployees() const {
-    cout << "--- All Employees ---" << endl;
+    cout << "\n--- Персонал отеля (" << employees.size() << ") ---\n";
     for (const auto& emp : employees) {
-        cout << emp->toString() << endl;
+        cout << "  [" << emp->getId().toString() << "] Должность: " << emp->getPosition()
+             << " | Отдел: " << emp->getDepartment()
+             << " | Зарплата: " << emp->getSalary() << "\n";
     }
+    cout << "---------------------------------\n";
 }
 
 size_t StaffManager::getEmployeeCount() const {

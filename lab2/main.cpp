@@ -180,9 +180,9 @@ void seedDemoData(Hotel& hotel) {
 
 void printMainMenu() {
     std::cout << "\n=======================================================\n";
-    std::cout << "        СИСТЕМА УПРАВЛЕНИЯ ГОСТИНИЦЕЙ (версия 2.1.1)   \n";
+    std::cout << "        СИСТЕМА УПРАВЛЕНИЯ ГОСТИНИЦЕЙ (версия 3.0.0)   \n";
     std::cout << "=======================================================\n";
-    std::cout << " [1] Регистрация гостя (Regular / VIP / Corporate)\n";
+    std::cout << " [1] Регистрация гостя (Обычный / VIP / Корпоративный)\n";
     std::cout << " [2] Список зарегистрированных гостей\n";
     std::cout << " [3] Добавить номер в фонд\n";
     std::cout << " [4] Состояние номерного фонда\n";
@@ -223,7 +223,7 @@ std::unique_ptr<Guest> buildGuestByType(int gType) {
 
 void handleRegisterGuest(Hotel& hotel) {
     std::cout << "\n--- Регистрация гостя ---\n"
-              << "1. Обычный (RegularGuest)\n2. VIP (VipGuest)\n3. Корпоративный (CorporateGuest)\n";
+              << "1. Обычный гость\n2. VIP-гость\n3. Корпоративный гость\n";
     int gType = readInt("Категория (1-3): ", 1, 3);
     auto guest = buildGuestByType(gType);
     int assignedId = guest->getId().getValue();
@@ -234,7 +234,7 @@ void handleRegisterGuest(Hotel& hotel) {
 
 void handleAddRoom(Hotel& hotel) {
     std::cout << "\n--- Добавление номера ---\n"
-              << "1. Standard\n2. Lux\n3. Suite\n4. Apartment\n";
+              << "1. Стандарт\n2. Люкс\n3. Сьют\n4. Апартаменты\n";
     int rType = readInt("Тип (1-4): ", 1, 4);
     int num = readInt("Номер комнаты: ", 1, MAX_ROOM_NUMBER);
     int cap = readInt("Вместимость: ", 1, MAX_ROOM_CAPACITY);
@@ -242,19 +242,19 @@ void handleAddRoom(Hotel& hotel) {
 
     if (rType == 1) {
         hotel.getRoomManager().addRoom(
-            new StandardRoom(num, cap, RoomStatus::Available, basePrice, askYesNo("Балкон? (y/n): ")));
+            new StandardRoom(num, cap, RoomStatus::Available, basePrice, askYesNo("Балкон? (д/н): ")));
     } else if (rType == 2) {
         hotel.getRoomManager().addRoom(
-            new LuxRoom(num, cap, RoomStatus::Available, basePrice, askYesNo("Джакузи? (y/n): ")));
+            new LuxRoom(num, cap, RoomStatus::Available, basePrice, askYesNo("Джакузи? (д/н): ")));
     } else if (rType == 3) {
         hotel.getRoomManager().addRoom(
-            new SuiteRoom(num, cap, RoomStatus::Available, basePrice, askYesNo("Терраса? (y/n): ")));
+            new SuiteRoom(num, cap, RoomStatus::Available, basePrice, askYesNo("Терраса/бассейн? (д/н): ")));
     } else {
         int rooms = readInt("Количество комнат в апартаментах: ", 1, MAX_ROOM_CAPACITY);
         hotel.getRoomManager().addRoom(
             new Apartment(num, cap, RoomStatus::Available, basePrice, rooms));
     }
-    std::cout << ">> [УСПЕХ] Номер #" << num << " добавлен.\n";
+    std::cout << ">> [УСПЕХ] Номер №" << num << " добавлен.\n";
 }
 
 void handleMakeReservation(Hotel& hotel) {
@@ -266,7 +266,7 @@ void handleMakeReservation(Hotel& hotel) {
     int roomNum = readInt("Номер комнаты: ", 1, MAX_ROOM_NUMBER);
     Room* room = hotel.getRoomManager().findRoomByNumber(roomNum);
     if (!room->isAvailable()) {
-        std::cout << ">> [Ошибка] Номер #" << roomNum << " сейчас недоступен.\n";
+        std::cout << ">> [Ошибка] Номер №" << roomNum << " сейчас недоступен.\n";
         return;
     }
 
@@ -297,7 +297,7 @@ std::unique_ptr<Service> buildServiceByType(int sType) {
     }
     if (sType == 2) {
         return std::make_unique<FoodService>(
-            "Ресторанный сет", Money(FOOD_PRICE, Currency::RUB), askYesNo("Доставка в номер? (y/n): "));
+            "Ресторанный сет", Money(FOOD_PRICE, Currency::RUB), askYesNo("Доставка в номер? (д/н): "));
     }
     if (sType == 3) {
         int cnt = readInt("Количество комнат: ", 1, MAX_SERVICE_QTY);
@@ -321,7 +321,7 @@ void handleOrderService(Hotel& hotel) {
         return;
     }
     std::cout << "\n--- Каталог услуг ---\n"
-              << "1. Spa\n2. Еда\n3. Уборка\n4. Прачечная\n5. Экскурсия\n6. Трансфер\n";
+              << "1. Спа-комплекс\n2. Еда\n3. Уборка\n4. Прачечная\n5. Экскурсия\n6. Трансфер\n";
     int sType = readInt("Выберите услугу (1-6): ", 1, 6);
     std::unique_ptr<Service> service = buildServiceByType(sType);
 
@@ -342,7 +342,8 @@ void handlePayment(Hotel& hotel) {
     Payment* payment = nullptr;
     if (pType == 1) {
         Money tendered(readDouble("Внесено (RUB): ", total.getAmount()), Currency::RUB);
-        payment = new CashPayment(total, today, tendered);
+        Money change(tendered.getAmount() - total.getAmount(), Currency::RUB);
+        payment = new CashPayment(total, today, change);
     } else if (pType == 2) {
         payment = new CardPayment(total, today, readString("16 цифр карты: "));
     } else {
@@ -350,13 +351,15 @@ void handlePayment(Hotel& hotel) {
     }
 
     bool ok = payment->processPayment();
+    std::string payId = payment->getId().toString();
     hotel.getPaymentManager().addPayment(payment);
-    std::cout << (ok ? ">> [УСПЕХ] " : ">> [ОТКЛОНЕНО] ") << payment->toString() << "\n";
+    std::cout << (ok ? ">> [УСПЕХ] Платёж проведён" : ">> [ОТКЛОНЕНО] Платёж не выполнен")
+              << " [" << payId << ", сумма: " << total.toString() << "]\n";
 }
 
 void handleSummaryReport(Hotel& hotel) {
     std::cout << "\nОтель: " << hotel.getHotelName()
-              << " (" << hotel.getStarRating() << "*)\n";
+              << " (" << hotel.getStarRating() << "★)\n";
     hotel.getReportManager().printSummaryReport(
         hotel.getGuestManager(), hotel.getRoomManager(),
         hotel.getBookingManager(), hotel.getPaymentManager());
@@ -384,7 +387,7 @@ void dispatchMenuAction(Hotel& hotel, int choice) {
 int main() {
     initConsoleEncoding();
     Hotel hotel;
-    hotel.setHotelName("Grand Royal Palace");
+    hotel.setHotelName("Гранд Роял Палас");
     hotel.setStarRating(HOTEL_STARS);
     hotel.setContactPhone("+375 (29) 111-22-33");
     hotel.setContactEmail("info@grandroyal.by");

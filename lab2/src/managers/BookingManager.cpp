@@ -3,34 +3,47 @@
 
 using namespace std;
 
-BookingManager::BookingManager() {
+namespace {
+
+const char* bookingStatusToRu(BookingStatus status) {
+    switch (status) {
+    case BookingStatus::Pending: return "Ожидает";
+    case BookingStatus::Confirmed: return "Подтверждена";
+    case BookingStatus::Cancelled: return "Отменена";
+    case BookingStatus::Completed: return "Завершена";
+    }
+    return "Неизвестно";
 }
 
-BookingManager::~BookingManager() {
-}
+} // namespace
 
-void BookingManager::makeReservation(const Id& guestId, const Id& roomId, const Date& startDate, const Date& endDate, const Money& totalAmount) {
+BookingManager::BookingManager() = default;
+BookingManager::~BookingManager() = default;
+
+void BookingManager::makeReservation(const Id& guestId, const Id& roomId,
+                                     const Date& startDate, const Date& endDate,
+                                     const Money& totalAmount) {
     if (!startDate.isValid() || !endDate.isValid() || startDate > endDate) {
-        throw InvalidDateException("Invalid reservation date range.");
+        throw InvalidDateException("Некорректный диапазон дат бронирования.");
     }
     for (const auto& res : reservations) {
         if (res.getRoomId() != roomId || res.getStatus() == BookingStatus::Cancelled) {
             continue;
         }
         if (startDate <= res.getEndDate() && endDate >= res.getStartDate()) {
-            throw RoomAlreadyBookedException("Room is already booked for these dates.");
+            throw RoomAlreadyBookedException("Номер уже забронирован на выбранные даты.");
         }
     }
     reservations.emplace_back(guestId, roomId, startDate, endDate, totalAmount);
 }
 
 Reservation* BookingManager::findReservationById(const Id& id) {
-    for (size_t i = 0; i < reservations.size(); ++i) {
-        if (reservations[i].getId() == id) {
-            return &reservations[i];
+    for (auto& res : reservations) {
+        if (res.getId() == id) {
+            return &res;
         }
     }
-    throw ReservationNotFoundException("Reservation not found.");
+    throw ReservationNotFoundException("Бронирование не найдено.");
 }
 
 void BookingManager::cancelReservation(const Id& id) {
@@ -58,11 +71,20 @@ bool BookingManager::hasActiveReservationForRoom(const Id& roomId) const {
 }
 
 void BookingManager::printAllReservations() const {
-    cout << "--- All Reservations ---" << endl;
-    for (size_t i = 0; i < reservations.size(); ++i) {
-        cout << reservations[i].toString() << endl;
+    cout << "\n--- Журнал бронирований (" << reservations.size() << ") ---\n";
+    if (reservations.empty()) {
+        cout << "  Бронирований пока нет.\n";
+    } else {
+        for (const auto& res : reservations) {
+            cout << "  [" << res.getId().toString() << "] Гость: " << res.getGuestId().toString()
+                 << " | Номер: " << res.getRoomId().toString()
+                 << " | Даты: " << res.getStartDate().toString()
+                 << " - " << res.getEndDate().toString()
+                 << " | Сумма: " << res.getTotalAmount().toString()
+                 << " | Статус: " << bookingStatusToRu(res.getStatus()) << "\n";
+        }
     }
-    cout << "------------------------" << endl;
+    cout << "-----------------------------------------\n";
 }
 
 size_t BookingManager::getReservationCount() const {

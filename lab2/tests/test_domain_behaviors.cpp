@@ -2,8 +2,10 @@
 
 #include "Address.h"
 #include "Administrator.h"
+#include "Apartment.h"
 #include "BookingManager.h"
 #include "Building.h"
+#include "CardPayment.h"
 #include "CashPayment.h"
 #include "CheckIn.h"
 #include "CheckOut.h"
@@ -20,20 +22,30 @@
 #include "Feedback.h"
 #include "Floor.h"
 #include "GuestGroup.h"
+#include "GuestManager.h"
 #include "Id.h"
 #include "Invoice.h"
+#include "LuxRoom.h"
 #include "Maid.h"
 #include "Manager.h"
 #include "Money.h"
+#include "OnlinePayment.h"
 #include "Passport.h"
+#include "PaymentManager.h"
 #include "Rating.h"
 #include "Receipt.h"
 #include "RegularGuest.h"
+#include "ReportManager.h"
 #include "Reservation.h"
 #include "Review.h"
+#include "RoomManager.h"
 #include "SecurityGuard.h"
+#include "ServiceManager.h"
 #include "ServiceOrder.h"
+#include "StaffManager.h"
+#include "StandardRoom.h"
 #include "Stay.h"
+#include "SuiteRoom.h"
 #include "Tariff.h"
 #include "VipGuest.h"
 #include "Visa.h"
@@ -230,4 +242,60 @@ TEST(DomainBehaviorsTest, ServicesPaymentsDocumentsAndReviews) {
     comp.resolve();
     comp.reopen();
     EXPECT_FALSE(comp.getIsResolved());
+}
+
+TEST(DomainBehaviorsTest, ManagersPrintRussianCoverage) {
+    GuestManager gm;
+    gm.printAllGuests();
+    gm.addGuest(std::make_unique<RegularGuest>("A", "B", Date(1, 1, 2000), ContactInfo(), Gender::Male, "P1"));
+    gm.addGuest(std::make_unique<VipGuest>("C", "D", Date(2, 2, 2000), ContactInfo(), Gender::Female, "P2", 15));
+    gm.addGuest(std::make_unique<CorporateGuest>("E", "F", Date(3, 3, 2000), ContactInfo(), Gender::Other, "P3", "Corp"));
+    gm.printAllGuests();
+
+    RoomManager rm;
+    rm.printAllRooms();
+    rm.printAvailableRooms();
+    rm.addRoom(new StandardRoom(101, 2, RoomStatus::Available, Money(100, Currency::RUB), true));
+    rm.addRoom(new LuxRoom(201, 2, RoomStatus::Occupied, Money(200, Currency::RUB), false));
+    rm.addRoom(new SuiteRoom(301, 4, RoomStatus::Cleaning, Money(300, Currency::RUB), true));
+    rm.addRoom(new Apartment(401, 4, RoomStatus::Maintenance, Money(400, Currency::RUB), 3));
+    rm.printAllRooms();
+    rm.printAvailableRooms();
+
+    BookingManager bm;
+    bm.printAllReservations();
+    Id before1;
+    bm.makeReservation(Id(1), Id(10), Date(1, 5, 2026), Date(3, 5, 2026), Money(200, Currency::RUB));
+    bm.findReservationById(Id(before1.getValue() + 1))->confirm();
+    Id before2;
+    bm.makeReservation(Id(2), Id(11), Date(1, 5, 2026), Date(2, 5, 2026), Money(200, Currency::RUB));
+    bm.findReservationById(Id(before2.getValue() + 1))->cancel();
+    bm.printAllReservations();
+
+    PaymentManager pm;
+    auto* c = new CashPayment(Money(100, Currency::RUB), Date(1, 5, 2026), Money(10, Currency::RUB));
+    c->processPayment();
+    auto* card = new CardPayment(Money(100, Currency::RUB), Date(1, 5, 2026), "");
+    card->processPayment();
+    auto* onl = new OnlinePayment(Money(100, Currency::RUB), Date(1, 5, 2026), "a@b.ru");
+    onl->refund();
+    pm.addPayment(c);
+    pm.addPayment(card);
+    pm.addPayment(onl);
+    pm.printAllPayments();
+
+    ServiceManager sm;
+    ServiceOrder ord1(Id(1), Id(2), 1, Money(100, Currency::RUB));
+    ServiceOrder ord2(Id(1), Id(3), 1, Money(100, Currency::RUB));
+    ord2.setStatus(ServiceStatus::Completed);
+    ServiceOrder ord3(Id(1), Id(4), 1, Money(100, Currency::RUB));
+    ord3.cancelOrder();
+    sm.addOrder(ord1);
+    sm.addOrder(ord2);
+    sm.addOrder(ord3);
+    sm.printAllOrders();
+
+    ReportManager rep;
+    rep.printSummaryReport(gm, rm, bm, pm);
+    rep.printFreeRoomsReport(rm);
 }

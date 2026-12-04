@@ -1,6 +1,49 @@
 #include "RoomManager.h"
+#include "Apartment.h"
+#include "LuxRoom.h"
+#include "StandardRoom.h"
+#include "SuiteRoom.h"
+#include <string>
 
 using namespace std;
+
+namespace {
+
+const char* statusToRu(RoomStatus status) {
+    switch (status) {
+    case RoomStatus::Available: return "Свободен";
+    case RoomStatus::Occupied: return "Занят";
+    case RoomStatus::Cleaning: return "На уборке";
+    case RoomStatus::Maintenance: return "На ремонте";
+    }
+    return "Неизвестно";
+}
+
+string describeRoomType(const Room& room) {
+    if (const auto* stdRoom = dynamic_cast<const StandardRoom*>(&room)) {
+        return string("Стандарт (балкон: ") + (stdRoom->getHasBalcony() ? "да)" : "нет)");
+    }
+    if (const auto* lux = dynamic_cast<const LuxRoom*>(&room)) {
+        return string("Люкс (джакузи: ") + (lux->getHasJacuzzi() ? "да)" : "нет)");
+    }
+    if (const auto* suite = dynamic_cast<const SuiteRoom*>(&room)) {
+        return string("Сьют (бассейн/терраса: ") + (suite->getHasPrivatePool() ? "да)" : "нет)");
+    }
+    if (const auto* apt = dynamic_cast<const Apartment*>(&room)) {
+        return "Апартаменты (комнат: " + to_string(apt->getRoomCount()) + ")";
+    }
+    return "Номер";
+}
+
+void printRoomRow(const Room& room) {
+    cout << "  [" << room.getId().toString() << "] №" << room.getRoomNumber()
+         << " | " << describeRoomType(room)
+         << " | Мест: " << room.getCapacity()
+         << " | Цена: " << room.getBasePrice().toString()
+         << " | Статус: " << statusToRu(room.getStatus()) << "\n";
+}
+
+} // namespace
 
 RoomManager::RoomManager() = default;
 RoomManager::~RoomManager() = default;
@@ -17,7 +60,7 @@ Room* RoomManager::findRoomById(const Id& id) {
             return room.get();
         }
     }
-    throw RoomNotFoundException("Room with this ID was not found.");
+    throw RoomNotFoundException("Номер с указанным ID не найден.");
 }
 
 Room* RoomManager::findRoomByNumber(int number) {
@@ -26,7 +69,7 @@ Room* RoomManager::findRoomByNumber(int number) {
             return room.get();
         }
     }
-    throw RoomNotFoundException("Room with this number was not found.");
+    throw RoomNotFoundException("Номер с таким номером комнаты не найден.");
 }
 
 void RoomManager::changeRoomStatus(const Id& id, RoomStatus newStatus) {
@@ -45,21 +88,30 @@ size_t RoomManager::getAvailableRoomCount() const {
 }
 
 void RoomManager::printAvailableRooms() const {
-    cout << "--- Available Rooms ---" << endl;
+    cout << "--- Свободные номера ---\n";
+    bool any = false;
     for (const auto& room : rooms) {
         if (room->getStatus() == RoomStatus::Available) {
-            cout << room->toString() << endl;
+            printRoomRow(*room);
+            any = true;
         }
     }
-    cout << "-----------------------" << endl;
+    if (!any) {
+        cout << "  Свободных номеров нет.\n";
+    }
+    cout << "------------------------\n";
 }
 
 void RoomManager::printAllRooms() const {
-    cout << "--- All Rooms ---" << endl;
-    for (const auto& room : rooms) {
-        cout << room->toString() << endl;
+    cout << "\n--- Номерной фонд (" << rooms.size() << ") ---\n";
+    if (rooms.empty()) {
+        cout << "  Номерной фонд пуст.\n";
+    } else {
+        for (const auto& room : rooms) {
+            printRoomRow(*room);
+        }
     }
-    cout << "-----------------" << endl;
+    cout << "------------------------------\n";
 }
 
 size_t RoomManager::getRoomCount() const {

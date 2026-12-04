@@ -29,7 +29,7 @@
   * Менеджеры (`GuestManager`, `RoomManager`, `PaymentManager`, `StaffManager`) переведены на `std::unique_ptr` без срезки объектов и утечек памяти.
   * Декомпозировано консольное меню (`main.cpp`) с кроссплатформенной поддержкой UTF-8 и демо-данными.
   * Убраны временные скрипты, обновлены `CMakeLists.txt`, `Doxyfile`, `.gitignore`, `README.md`.
-* **Тесты и покрытие:** `93/93` теста GoogleTest, покрытие `src/` **92.49%**, `cppcheck` и компиляция с `-Wall -Wextra -Wpedantic` без ошибок.
+* **Тесты и покрытие:** `94/94` теста GoogleTest, покрытие `src/` **92.86%**, `cppcheck` и компиляция с `-Wall -Wextra -Wpedantic` без ошибок.
 
 ---
 

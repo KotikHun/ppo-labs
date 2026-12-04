@@ -1,8 +1,43 @@
 #include "GuestManager.h"
+#include "CorporateGuest.h"
+#include "RegularGuest.h"
 #include "VipGuest.h"
 #include <iostream>
+#include <string>
 
 using namespace std;
+
+namespace {
+
+const char* genderToRu(Gender gender) {
+    if (gender == Gender::Male) return "Мужской";
+    if (gender == Gender::Female) return "Женский";
+    return "Другой";
+}
+
+string formatGuestCategory(const Guest& guest) {
+    if (const auto* vip = dynamic_cast<const VipGuest*>(&guest)) {
+        return "VIP (скидка " + to_string(vip->getDiscountPercent()) + "%)";
+    }
+    if (const auto* corp = dynamic_cast<const CorporateGuest*>(&guest)) {
+        return "Корпоративный (" + corp->getCompanyName() + ")";
+    }
+    if (const auto* reg = dynamic_cast<const RegularGuest*>(&guest)) {
+        return "Обычный (визитов: " + to_string(reg->getVisitCount()) + ")";
+    }
+    return "Гость";
+}
+
+void printGuestRow(const Guest& guest) {
+    cout << "  [" << guest.getId().toString() << "] "
+         << formatGuestCategory(guest) << " | " << guest.getFullName()
+         << " | ДР: " << guest.getBirthDate().toString()
+         << " | Пол: " << genderToRu(guest.getGender())
+         << " | Паспорт: " << guest.getPassportNumber()
+         << " | Баллы: " << guest.getLoyaltyPoints() << "\n";
+}
+
+} // namespace
 
 GuestManager::GuestManager() = default;
 GuestManager::~GuestManager() = default;
@@ -23,7 +58,7 @@ Guest* GuestManager::findGuestById(const Id& id) {
             return guest.get();
         }
     }
-    throw GuestNotFoundException("Guest with this ID was not found.");
+    throw GuestNotFoundException("Гость с указанным ID не найден.");
 }
 
 void GuestManager::removeGuest(const Id& id) {
@@ -33,7 +68,7 @@ void GuestManager::removeGuest(const Id& id) {
             return;
         }
     }
-    throw GuestNotFoundException("Guest with this ID was not found.");
+    throw GuestNotFoundException("Гость с указанным ID не найден.");
 }
 
 bool GuestManager::hasGuest(const Id& id) const {
@@ -56,15 +91,15 @@ size_t GuestManager::countVipGuests() const {
 }
 
 void GuestManager::printAllGuests() const {
-    cout << "--- All Guests ---" << endl;
+    cout << "\n--- Зарегистрированные гости (" << guests.size() << ") ---\n";
     if (guests.empty()) {
-        cout << "No guests found." << endl;
-        return;
+        cout << "  Список гостей пуст.\n";
+    } else {
+        for (const auto& guest : guests) {
+            printGuestRow(*guest);
+        }
     }
-    for (const auto& guest : guests) {
-        cout << guest->toString() << endl;
-    }
-    cout << "-------------------" << endl;
+    cout << "------------------------------------------\n";
 }
 
 size_t GuestManager::getGuestCount() const {
