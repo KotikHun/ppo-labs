@@ -33,12 +33,12 @@
 
 ### Lab 1: Нормальные алгорифмы Маркова (`lab1/markov`)
 - **Классы:** `Alphabet`, `Rule`, `MarkovAlgorithm`, `ConsoleMenu`.
-- **Тесты и покрытие:** 58 unit-тестов (GoogleTest), контроль покрытия `gcovr >= 90%`.
+- **Тесты и покрытие:** 60 unit-тестов (GoogleTest), покрытие `src/` 97.88% (`gcovr >= 90%`).
 - **Документация:** Doxygen (`lab1/markov/docs/html/index.html`).
 
 ### Lab 1: Кубик Рубика (`lab1/rubik`)
 - **Классы:** `Color`, `Face`, `Cube`, `ConsoleMenu`.
-- **Тесты и покрытие:** 42 unit-теста (GoogleTest), контроль покрытия `gcovr >= 90%`.
+- **Тесты и покрытие:** 44 unit-теста (GoogleTest), покрытие `src/` 98.11% (`gcovr >= 90%`).
 - **Документация:** Doxygen (`lab1/rubik/docs/html/index.html`).
 - Подробное описание вариантов, структуры и запуска для обоих проектов см. в [`lab1/README.md`](lab1/README.md).
 

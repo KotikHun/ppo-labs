@@ -15,13 +15,13 @@ lab1/
 ├── markov/
 │   ├── include/          # Заголовочные файлы: Alphabet.h, Rule.h, MarkovAlgorithm.h, ConsoleMenu.h
 │   ├── src/              # Реализации и точка входа main.cpp (CLI + аргумент файла и флаг -log)
-│   ├── tests/            # Unit-тесты (GoogleTest): 58 тестов
+│   ├── tests/            # Unit-тесты (GoogleTest): 60 тестов (включая ConsoleMenu)
 │   ├── CMakeLists.txt
 │   └── Doxyfile
 ├── rubik/
 │   ├── include/          # Заголовочные файлы: Color.h, Face.h, Cube.h, ConsoleMenu.h
 │   ├── src/              # Реализации и точка входа main.cpp (консольное меню игры)
-│   ├── tests/            # Unit-тесты (GoogleTest): 42 теста
+│   ├── tests/            # Unit-тесты (GoogleTest): 44 теста (включая ConsoleMenu)
 │   ├── CMakeLists.txt
 │   └── Doxyfile
 └── README.md             # Документация лабораторной работы №1
@@ -56,7 +56,7 @@ cmake -S lab1/markov -B lab1/markov/build -DCMAKE_BUILD_TYPE=Debug
 cmake --build lab1/markov/build
 ./lab1/markov/build/markov               # интерактивный режим
 ./lab1/markov/build/markov input.txt -log # запуск из файла с логированием
-./lab1/markov/build/markov_tests         # 58 unit-тестов
+./lab1/markov/build/markov_tests         # 60 unit-тестов (покрытие src/: 97.88%)
 ```
 
 ### Кубик Рубика (`lab1/rubik`)
@@ -65,7 +65,7 @@ cmake --build lab1/markov/build
 cmake -S lab1/rubik -B lab1/rubik/build -DCMAKE_BUILD_TYPE=Debug
 cmake --build lab1/rubik/build
 ./lab1/rubik/build/rubik                 # интерактивный режим
-./lab1/rubik/build/rubik_tests           # 42 unit-теста
+./lab1/rubik/build/rubik_tests           # 44 unit-теста (покрытие src/: 98.11%)
 ```
 
 ---

@@ -77,6 +77,18 @@ void Face::rotateCounterClockwise() {
     }
 }
 
+bool Face::isUniform() const {
+    Color first = cells[0][0];
+    for (int r = 0; r < 3; ++r) {
+        for (int c = 0; c < 3; ++c) {
+            if (cells[r][c] != first) {
+                return false;
+            }
+        }
+    }
+    return true;
+}
+
 bool Face::operator==(const Face& other) const {
     for (int r = 0; r < 3; ++r) {
         for (int c = 0; c < 3; ++c) {

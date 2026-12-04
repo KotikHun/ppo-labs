@@ -20,6 +20,7 @@ public:
 
 private:
     void showMainMenu() const;
+    void showFaceOptions() const;
     int readChoice() const;
     void processChoice(int choice);
 

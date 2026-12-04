@@ -10,18 +10,16 @@
 
 using namespace std;
 
-int main(int argc, char* argv[]) {
-    // Настраиваем кодировку ТОЛЬКО на Windows
+namespace {
+
+void configureConsoleEncoding() {
 #ifdef _WIN32
     SetConsoleOutputCP(CP_UTF8);
     SetConsoleCP(CP_UTF8);
 #endif
+}
 
-    ConsoleMenu menu;
-
-    string filePath;
-    bool logMode = false;
-
+void parseArgs(int argc, char* argv[], string& filePath, bool& logMode) {
     for (int i = 1; i < argc; ++i) {
         string arg = argv[i];
         if (arg == "-log") {
@@ -30,14 +28,23 @@ int main(int argc, char* argv[]) {
             filePath = arg;
         }
     }
+}
+
+} // namespace
+
+int main(int argc, char* argv[]) {
+    configureConsoleEncoding();
+    ConsoleMenu menu;
+    string filePath;
+    bool logMode = false;
+    parseArgs(argc, argv, filePath, logMode);
 
     if (!filePath.empty()) {
         menu.loadFromFile(filePath);
         menu.setLogMode(logMode);
         menu.runWithLog();
-    } else {
-        menu.runInteractive();
+        return 0;
     }
-
+    menu.runInteractive();
     return 0;
 }

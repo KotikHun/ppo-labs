@@ -102,29 +102,25 @@ void ConsoleMenu::handleSave() {
     cout << "Кубик сохранён." << endl;
 }
 
-void ConsoleMenu::handleRotateFace() {
-    cout << "Выберите грань:" << endl;
-    cout << "  0 - U (верхняя)" << endl;
-    cout << "  1 - D (нижняя)" << endl;
-    cout << "  2 - L (левая)" << endl;
-    cout << "  3 - R (правая)" << endl;
-    cout << "  4 - F (передняя)" << endl;
-    cout << "  5 - B (задняя)" << endl;
-    cout << "Номер грани: ";
+void ConsoleMenu::showFaceOptions() const {
+    cout << "Выберите грань:\n"
+         << "  0 - U (верхняя)\n  1 - D (нижняя)\n  2 - L (левая)\n"
+         << "  3 - R (правая)\n  4 - F (передняя)\n  5 - B (задняя)\n"
+         << "Номер грани: ";
+}
 
-    int faceIndex;
+void ConsoleMenu::handleRotateFace() {
+    showFaceOptions();
+    int faceIndex = -1;
     cin >> faceIndex;
     if (faceIndex < 0 || faceIndex > 5) {
         cout << "Неверный номер грани." << endl;
         return;
     }
-
     cout << "Направление (1 - по часовой, 0 - против): ";
-    int dir;
+    int dir = 0;
     cin >> dir;
-    bool clockwise = (dir == 1);
-
-    cube.rotateFace(faceIndex, clockwise);
+    cube.rotateFace(faceIndex, dir == 1);
     cout << "Грань повёрнута." << endl;
 }
 
