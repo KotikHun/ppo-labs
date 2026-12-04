@@ -44,33 +44,15 @@ void ContactInfo::setEmail(const string& email) {
 }
 
 bool ContactInfo::isValid() const {
-    if (phone.empty()) {
+    if (phone.empty() || (!isdigit(phone[0]) && phone[0] != '+')) {
         return false;
     }
-    if (!isdigit(phone[0]) && phone[0] != '+') {
-        return false;
-    }
-
     size_t at = email.find('@');
-    if (at == string::npos) {
+    if (at == string::npos || at == 0) {
         return false;
     }
-    if (at == 0) {
-        return false;
-    }
-
     size_t dot = email.find('.', at + 1);
-    if (dot == string::npos) {
-        return false;
-    }
-    if (dot == at + 1) {
-        return false;
-    }
-    if (dot + 2 >= email.size()) {
-        return false;
-    }
-
-    return true;
+    return dot != string::npos && dot > at + 1 && dot + 2 < email.size();
 }
 
 bool ContactInfo::hasPhone() const {

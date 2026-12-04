@@ -93,24 +93,9 @@ bool Date::isValid() const {
 }
 
 int Date::compare(const Date& other) const {
-    if (year < other.year) {
-        return -1;
-    }
-    if (year > other.year) {
-        return 1;
-    }
-    if (month < other.month) {
-        return -1;
-    }
-    if (month > other.month) {
-        return 1;
-    }
-    if (day < other.day) {
-        return -1;
-    }
-    if (day > other.day) {
-        return 1;
-    }
+    if (year != other.year) return year < other.year ? -1 : 1;
+    if (month != other.month) return month < other.month ? -1 : 1;
+    if (day != other.day) return day < other.day ? -1 : 1;
     return 0;
 }
 
@@ -195,25 +180,15 @@ bool Date::operator>=(const Date& other) const {
 }
 
 int Date::daysBetween(const Date& other) const {
-    if (!isValid() || !other.isValid()) {
-        return 0;
-    }
-    Date from = *this;
-    Date to = other;
-    bool negative = false;
-
-    if (compare(other) > 0) {
-        from = other;
-        to = *this;
-        negative = true;
-    }
-
+    if (!isValid() || !other.isValid()) return 0;
+    bool negative = compare(other) > 0;
+    Date from = negative ? other : *this;
+    Date to = negative ? *this : other;
     int count = 0;
     while (from != to) {
         from.addOneDay();
         count++;
     }
-
     return negative ? -count : count;
 }
 

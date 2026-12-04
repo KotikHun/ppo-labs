@@ -33,13 +33,14 @@
 
 ### Lab 1: Нормальные алгорифмы Маркова (`lab1/markov`)
 - **Классы:** `Alphabet`, `Rule`, `MarkovAlgorithm`, `ConsoleMenu`.
-- **Тесты и покрытие:** 58 unit-тестов (GoogleTest), контроль покрытия `gcovr >= 90%` (~100%).
+- **Тесты и покрытие:** 58 unit-тестов (GoogleTest), контроль покрытия `gcovr >= 90%`.
 - **Документация:** Doxygen (`lab1/markov/docs/html/index.html`).
 
 ### Lab 1: Кубик Рубика (`lab1/rubik`)
 - **Классы:** `Color`, `Face`, `Cube`, `ConsoleMenu`.
-- **Тесты и покрытие:** 42 unit-теста (GoogleTest), контроль покрытия `gcovr >= 90%` (~99%).
+- **Тесты и покрытие:** 42 unit-теста (GoogleTest), контроль покрытия `gcovr >= 90%`.
 - **Документация:** Doxygen (`lab1/rubik/docs/html/index.html`).
+- Подробное описание вариантов, структуры и запуска для обоих проектов см. в [`lab1/README.md`](lab1/README.md).
 
 ### Lab 2: Система управления отелем (`lab2`)
 - **Архитектура:** 10 модулей (`core`, `people`, `rooms`, `booking`, `services`, `payments`, `documents`, `reviews`, `exceptions`, `managers`) и фасад `Hotel`, 81 класс (включая 15 классов исключений) и 9 перечислений (`enum class`), более 140 содержательных доменных методов, интерактивное консольное меню (`main.cpp`).
