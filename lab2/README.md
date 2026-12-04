@@ -17,7 +17,7 @@
 - **Документооборот (`documents`):** абстрактный документ с проверкой срока действия (`Document`) и конкретные документы (`Passport`, `Visa`, `Contract`, `Receipt`).
 - **Отзывы и обращения (`reviews`):** оценки (`Rating`), комментарии (`Comment`), отзывы гостей (`Review`), обратная связь (`Feedback`), жалобы (`Complaint`).
 - **Исключения предметной области (`exceptions`):** единая иерархия из 15 доменных исключений на базе `HotelException` (`std::runtime_error`), покрывающая ошибки бронирования, заселения, оплаты, валидации дат, документов и поиска сущностей.
-- **Менеджеры и фасад (`managers`, `Hotel`):** сервисные менеджеры (`GuestManager`, `RoomManager`, `BookingManager`, `ServiceManager`, `PaymentManager`, `StaffManager`, `ReportManager`) на базе `std::unique_ptr` без срезки и утечек памяти, а также фасадный класс `Hotel` (агрегация менеджеров и приватное наследование от `Logger` с `using`-директивой).
+- **Менеджеры и фасад (`managers`, `Hotel`):** сервисные менеджеры (`GuestManager`, `RoomManager`, `BookingManager`, `ServiceManager`, `PaymentManager`, `StaffManager`, `ReportManager`) на базе `std::unique_ptr` без срезки и утечек памяти с аккуратным русскоязычным форматированием списков и отчётов, а также фасадный класс `Hotel` (агрегация менеджеров и приватное наследование от `Logger` с `using`-директивой).
 
 ---
 
@@ -59,7 +59,7 @@ lab2/
 │   ├── reviews/
 │   ├── managers/
 │   └── test_*.cpp
-├── main.cpp                         # Модульное интерактивное консольное меню (CLI)
+├── main.cpp                         # Модульное русскоязычное интерактивное консольное меню (CLI v3.0.0)
 ├── CMakeLists.txt                   # Конфигурация сборки CMake
 ├── Doxyfile                         # Конфигурация Doxygen
 └── README.md                        # Документация проекта
@@ -242,4 +242,4 @@ doxygen Doxyfile
 2. Запуск всех unit-тестов (`lab2_tests`).
 3. Контроль покрытия кода (`gcovr --fail-under-line 90` по каталогу `src/`).
 4. Статический анализ кода (`cppcheck --enable=warning,performance,portability --error-exitcode=1`).
-5. Сборку Release-артефакта (`lab2_app`) и публикацию в GitHub Releases при пуше тега `v*`.
+5. Сборку Release-артефакта (`lab2_app`) и публикацию в GitHub Releases (`hotel-system-v*-linux.zip`) при пуше тега `v*` (актуальный релиз — `v3.0.0`).

@@ -87,4 +87,4 @@ cd lab1/rubik  && doxygen Doxyfile   # результат в lab1/rubik/docs/htm
 1. Сборка в Debug с `--coverage` и запуск unit-тестов (`markov_tests`, `rubik_tests`).
 2. Контроль покрытия кода `gcovr --fail-under-line 90`.
 3. Статический анализ кода `cppcheck --error-exitcode=1`.
-4. Упаковка Release-бинарников в `lab1-artifacts.tar.gz` при пуше тега `v*`.
+4. Упаковка Release-бинарников в отдельные архивы (`markov-v*-linux.zip`, `rubik-v*-linux.zip`) и общий `lab1-artifacts.tar.gz` при пуше тега `v*` (актуальный релиз — `v3.0.0`).
