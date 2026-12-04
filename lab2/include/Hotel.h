@@ -31,6 +31,8 @@ private:
 
 public:
     Hotel();
+    Hotel(const Hotel&) = delete;
+    Hotel& operator=(const Hotel&) = delete;
     ~Hotel();
 
     // Делаем метод log публичным с помощью using-директивы (по заданию)

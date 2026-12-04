@@ -1,4 +1,5 @@
 #include "BookingManager.h"
+#include "InvalidDateException.h"
 
 using namespace std;
 
@@ -9,6 +10,10 @@ BookingManager::~BookingManager() {
 }
 
 void BookingManager::makeReservation(const Id& guestId, const Id& roomId, const Date& startDate, const Date& endDate, const Money& totalAmount) {
+    if (!startDate.isValid() || !endDate.isValid() || startDate > endDate) {
+        throw InvalidDateException("Invalid reservation date range.");
+    }
+
     // 1. Проверяем, не занят ли номер на эти даты
     for (size_t i = 0; i < reservations.size(); ++i) {
         // Если это тот же номер и статус не отменен

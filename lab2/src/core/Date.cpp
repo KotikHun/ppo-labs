@@ -195,6 +195,9 @@ bool Date::operator>=(const Date& other) const {
 }
 
 int Date::daysBetween(const Date& other) const {
+    if (!isValid() || !other.isValid()) {
+        return 0;
+    }
     Date from = *this;
     Date to = other;
     bool negative = false;

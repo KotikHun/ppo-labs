@@ -12,6 +12,8 @@ private:
 
 public:
     PaymentManager();
+    PaymentManager(const PaymentManager&) = delete;
+    PaymentManager& operator=(const PaymentManager&) = delete;
     ~PaymentManager(); // Не забудь удалить память!
 
     void addPayment(Payment* payment);

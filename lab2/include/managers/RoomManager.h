@@ -14,6 +14,8 @@ private:
 
 public:
     RoomManager();
+    RoomManager(const RoomManager&) = delete;
+    RoomManager& operator=(const RoomManager&) = delete;
     ~RoomManager();
 
     void addRoom(Room* room);

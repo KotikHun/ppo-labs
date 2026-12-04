@@ -21,6 +21,7 @@ TEST(DateTest, Arithmetic) {
     EXPECT_EQ(next.getMonth(), 2);
 
     EXPECT_EQ(Date(1,1,2023).daysBetween(Date(3,1,2023)), 2);
+    EXPECT_EQ(Date(31,2,2023).daysBetween(Date(3,1,2023)), 0);
 }
 
 TEST(DateTest, Operators) {

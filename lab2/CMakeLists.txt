@@ -135,5 +135,3 @@ target_include_directories(lab2_tests PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/include/managers
         ${CMAKE_CURRENT_SOURCE_DIR}/include/exceptions
 )
-
-target_link_libraries(lab2_tests PRIVATE lab2_lib GTest::gtest_main)

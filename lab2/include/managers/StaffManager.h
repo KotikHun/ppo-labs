@@ -12,6 +12,8 @@ private:
 
 public:
     StaffManager();
+    StaffManager(const StaffManager&) = delete;
+    StaffManager& operator=(const StaffManager&) = delete;
     ~StaffManager();
 
     void addEmployee(Employee* emp);
