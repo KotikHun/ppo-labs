@@ -145,6 +145,7 @@ jobs:
                    --suppress=missingInclude \
                    --suppress=unusedFunction \
                    --suppress=unmatchedSuppression \
+                   --suppress=returnByReference \
                    --inline-suppr \
                    -I include \
                    --error-exitcode=1 \

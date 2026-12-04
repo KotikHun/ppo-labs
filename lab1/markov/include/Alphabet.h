@@ -21,7 +21,7 @@ public:
 
     void add(char c);
     bool contains(char c) const;
-    std::set<char> getAll() const;
+    std::set<char> const& getAll() const;
     size_t size() const;
 
     bool operator==(const Alphabet& other) const;

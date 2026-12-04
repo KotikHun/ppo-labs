@@ -26,7 +26,7 @@ bool Alphabet::contains(char c) const{
     return symbols.count(c) > 0;
 }
 
-set<char> Alphabet::getAll() const {
+const set<char>& Alphabet::getAll() const {
     return symbols;
 }
 

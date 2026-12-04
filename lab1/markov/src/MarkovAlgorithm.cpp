@@ -26,7 +26,7 @@ void MarkovAlgorithm::setAlphabet(const Alphabet& newAlphabet) {
     alphabet = newAlphabet;
 }
 
-Alphabet MarkovAlgorithm::getAlphabet() const {
+const Alphabet& MarkovAlgorithm::getAlphabet() const {
     return alphabet;
 }
 
@@ -38,7 +38,7 @@ void MarkovAlgorithm::removeRule(size_t index) {
     rules.erase(rules.begin() + index);
 }
 
-vector<Rule> MarkovAlgorithm::getRules() const {
+const vector<Rule>& MarkovAlgorithm::getRules() const {
     return rules;
 }
 
@@ -50,7 +50,7 @@ void MarkovAlgorithm::setTape(const string& newTape) {
     tape = newTape;
 }
 
-string MarkovAlgorithm::getTape() const {
+const string& MarkovAlgorithm::getTape() const {
     return tape;
 }
 

@@ -11,7 +11,7 @@ void ConsoleMenu::setCube(const Cube& newCube) {
     cube = newCube;
 }
 
-Cube ConsoleMenu::getCube() const {
+const Cube& ConsoleMenu::getCube() const {
     return cube;
 }
 

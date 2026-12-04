@@ -18,7 +18,7 @@ public:
     ConsoleMenu();
 
     void setAlgorithm(const MarkovAlgorithm& newAlgorithm);
-    MarkovAlgorithm getAlgorithm() const;
+    const MarkovAlgorithm& getAlgorithm() const;
     void setLogMode(bool enabled);
     bool isLogMode() const;
 

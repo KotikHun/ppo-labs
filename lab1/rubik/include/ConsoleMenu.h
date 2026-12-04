@@ -14,7 +14,7 @@ public:
     ConsoleMenu();
 
     void setCube(const Cube& newCube);
-    Cube getCube() const;
+    const Cube& getCube() const;
 
     void runInteractive();
 

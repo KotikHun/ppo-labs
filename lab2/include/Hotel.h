@@ -47,12 +47,12 @@ public:
     StaffManager& getStaffManager();
     ReportManager& getReportManager();
 
-    std::string getHotelName() const;
+    const std::string& getHotelName() const;
     void setHotelName(const std::string& name);
     int getStarRating() const;
     void setStarRating(int rating);
-    std::string getContactPhone() const;
+    const std::string& getContactPhone() const;
     void setContactPhone(const std::string& phone);
-    std::string getContactEmail() const;
+    const std::string& getContactEmail() const;
     void setContactEmail(const std::string& email);
 };
