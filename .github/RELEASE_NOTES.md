@@ -1,4 +1,4 @@
-## Релиз v2.2.0 — Lab 1 (Markov, Rubik) и Lab 2 (Hotel Management System)
+## Релиз v3.0.0 — Lab 1 (Markov, Rubik) и Lab 2 (Hotel Management System)
 
 Финальный релиз лабораторных работ №1 и №2 по курсу **«Проектирование программного обеспечения интеллектуальных систем» (PPOIS)** с полным прохождением CI/CD (`build`, `GoogleTest`, `gcovr >= 90%`, `cppcheck`).
 
@@ -36,11 +36,11 @@
 ### Артефакты сборки (Assets)
 
 * **Linux (собраны автоматически в GitHub Actions Release):**
-  * `markov-v2.2.0-linux.zip` — бинарник `markov` (`Release`) + `README.md`
-  * `rubik-v2.2.0-linux.zip` — бинарник `rubik` (`Release`) + `README.md`
-  * `hotel-system-v2.2.0-linux.zip` — бинарник `hotel_system` (`Release`) + `README.md`
+  * `markov-v3.0.0-linux.zip` — бинарник `markov` (`Release`) + `README.md`
+  * `rubik-v3.0.0-linux.zip` — бинарник `rubik` (`Release`) + `README.md`
+  * `hotel-system-v3.0.0-linux.zip` — бинарник `hotel_system` (`Release`) + `README.md`
   * `lab1-artifacts.tar.gz` — общий архив бинарников `lab1`
 * **Windows (отдельные Release-сборки):**
-  * `markov-v2.2.0-windows.zip` — статический `markov.exe` + `README.md`
-  * `rubik-v2.2.0-windows.zip` — статический `rubik.exe` + `README.md`
-  * `hotel-system-v2.2.0-windows.zip` — `hotel_system.exe` + `README.md`
+  * `markov-v3.0.0-windows.zip` — статический `markov.exe` + `README.md`
+  * `rubik-v3.0.0-windows.zip` — статический `rubik.exe` + `README.md`
+  * `hotel-system-v3.0.0-windows.zip` — `hotel_system.exe` + `README.md`
