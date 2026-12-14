@@ -181,38 +181,56 @@ lab2/
 
 ## 6. Сборка и запуск
 
-Проект собирается с использованием **CMake** ($\ge 3.20$) и компилятора с поддержкой **C++20**. Библиотека GoogleTest загружается автоматически через `FetchContent`.
+Проект собирается с использованием **CMake** ($\ge 3.20$) и компилятора с поддержкой **C++20** (MSVC / Visual Studio, MinGW GCC, GCC/Clang на Linux). Библиотека GoogleTest загружается автоматически через `FetchContent`.
 
-### Сборка через CMake
+### Способ 0: Готовая сборка для Windows (без компиляции)
+
+Скачайте архив `hotel-system-v3.1.0-windows.zip` из раздела **Releases** на GitHub, распакуйте его и запустите `hotel_system.exe`.  
+Программа сама включает кодировку UTF-8 (`SetConsoleCP(65001)` / `SetConsoleOutputCP(65001)`), поэтому кириллица корректно отображается в Windows Terminal, PowerShell и `cmd.exe`.
+
+### Сборка и запуск на Windows (PowerShell)
+
+**Вариант A: Visual Studio / MSVC (multi-config генератор по умолчанию)**
+
+```powershell
+cmake -S lab2 -B lab2/build
+cmake --build lab2/build --config Release --parallel
+.\lab2\build\Release\lab2_app.exe      # запуск консольного приложения
+.\lab2\build\Release\lab2_tests.exe    # запуск 94 unit-тестов GoogleTest
+```
+
+*(Для отладочной сборки замените `Release` на `Debug`.)*
+
+**Вариант B: MinGW / Ninja (single-config, например из комплекта CLion)**
+
+```powershell
+cmake -S lab2 -B lab2/build -G "MinGW Makefiles" -DCMAKE_BUILD_TYPE=Debug
+cmake --build lab2/build --parallel
+.\lab2\build\lab2_app.exe
+.\lab2\build\lab2_tests.exe
+```
+
+### Сборка и запуск на Linux
 
 ```bash
 cmake -S lab2 -B lab2/build -DCMAKE_BUILD_TYPE=Debug
 cmake --build lab2/build --parallel
+./lab2/build/lab2_app                  # консольное приложение
+./lab2/build/lab2_tests                # unit-тесты (GoogleTest)
 ```
 
-### Запуск консольного меню (CLI)
+### Измерение покрытия кода (`src/`)
 
-```bash
-# Windows (MinGW / Ninja / single-config)
-.\lab2\build\lab2_app.exe
+**Windows (MinGW GCC + `gcov`):**
 
-# Linux
-./lab2/build/lab2_app
+```powershell
+cmake -S lab2 -B lab2/build_cov -G "MinGW Makefiles" -DCMAKE_BUILD_TYPE=Debug -DENABLE_COVERAGE=ON
+cmake --build lab2/build_cov --target lab2_tests --parallel
+.\lab2\build_cov\lab2_tests.exe
+# Далее можно проанализировать .gcno/.gcda в lab2/build_cov через gcov.exe (или lcov/gcovr)
 ```
 
-### Запуск unit-тестов (GoogleTest)
-
-**Способ 1: Прямой запуск**
-
-```bash
-# Windows
-.\lab2\build\lab2_tests.exe
-
-# Linux
-./lab2/build/lab2_tests
-```
-
-**Способ 2: С измерением покрытия (Linux / GCC + `gcovr`)**
+**Linux (GCC + `gcovr`):**
 
 ```bash
 cmake -S lab2 -B lab2/build_cov -DCMAKE_BUILD_TYPE=Debug -DENABLE_COVERAGE=ON
@@ -225,14 +243,21 @@ cd lab2 && gcovr --root . --filter 'src/' --exclude 'tests/' --fail-under-line 9
 
 ## 7. Документация
 
-Для генерации HTML-документации нужно перейти в папку `lab2` и выполнить:
+Для генерации HTML-документации нужен установленный **Doxygen**. Перейдите в папку `lab2` и выполните:
 
-```bash
+```powershell
+# Windows (PowerShell)
 cd lab2
 doxygen Doxyfile
+start .\html\index.html
 ```
 
-После генерации документация будет доступна по пути `lab2/html/index.html`.
+```bash
+# Linux
+cd lab2 && doxygen Doxyfile
+```
+
+После генерации документация доступна по пути `lab2/html/index.html`.
 
 ---
 
@@ -243,4 +268,4 @@ doxygen Doxyfile
 2. Запуск всех unit-тестов (`lab2_tests`).
 3. Контроль покрытия кода (`gcovr --fail-under-line 90` по каталогу `src/`).
 4. Статический анализ кода (`cppcheck --enable=warning,performance,portability --error-exitcode=1`).
-5. Сборку Release-артефакта (`lab2_app`) и публикацию в GitHub Releases (`hotel-system-v*-linux.zip`) при пуше тега `v*` (актуальный релиз — `v3.1.0`).
+5. Сборку Release-артефакта (`lab2_app`) и публикацию в GitHub Releases (`hotel-system-v*-linux.zip`, актуальный релиз `v3.1.0` также включает готовый Windows-архив `hotel-system-v3.1.0-windows.zip`).

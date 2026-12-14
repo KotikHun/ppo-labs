@@ -51,21 +51,40 @@ lab1/
 
 ### Нормальные алгорифмы Маркова (`lab1/markov`)
 
+```powershell
+# Windows (PowerShell, MinGW)
+cmake -S lab1/markov -B lab1/markov/build -G "MinGW Makefiles" -DCMAKE_BUILD_TYPE=Debug
+cmake --build lab1/markov/build
+.\lab1\markov\build\markov.exe               # интерактивный режим
+.\lab1\markov\build\markov.exe input.txt -log # запуск из файла с логированием
+.\lab1\markov\build\markov_tests.exe         # 60 unit-тестов (покрытие src/: 97.88%)
+```
+
 ```bash
+# Linux
 cmake -S lab1/markov -B lab1/markov/build -DCMAKE_BUILD_TYPE=Debug
 cmake --build lab1/markov/build
-./lab1/markov/build/markov               # интерактивный режим
-./lab1/markov/build/markov input.txt -log # запуск из файла с логированием
-./lab1/markov/build/markov_tests         # 60 unit-тестов (покрытие src/: 97.88%)
+./lab1/markov/build/markov
+./lab1/markov/build/markov input.txt -log
+./lab1/markov/build/markov_tests
 ```
 
 ### Кубик Рубика (`lab1/rubik`)
 
+```powershell
+# Windows (PowerShell, MinGW)
+cmake -S lab1/rubik -B lab1/rubik/build -G "MinGW Makefiles" -DCMAKE_BUILD_TYPE=Debug
+cmake --build lab1/rubik/build
+.\lab1\rubik\build\rubik.exe                 # интерактивный режим
+.\lab1\rubik\build\rubik_tests.exe           # 44 unit-теста (покрытие src/: 98.11%)
+```
+
 ```bash
+# Linux
 cmake -S lab1/rubik -B lab1/rubik/build -DCMAKE_BUILD_TYPE=Debug
 cmake --build lab1/rubik/build
-./lab1/rubik/build/rubik                 # интерактивный режим
-./lab1/rubik/build/rubik_tests           # 44 unit-теста (покрытие src/: 98.11%)
+./lab1/rubik/build/rubik
+./lab1/rubik/build/rubik_tests
 ```
 
 ---

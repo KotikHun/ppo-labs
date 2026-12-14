@@ -51,25 +51,41 @@
 
 Каждая лабораторная работа собирается автономно из консоли через **CMake** (C++17 для `lab1`, C++20 для `lab2`) и сопровождается unit-тестами на **GoogleTest**, генерацией документации через **Doxygen** и автоматической проверкой в **GitHub Actions** (`.github/workflows/ci.yml`: сборка, тесты, контроль покрытия `gcovr >= 90%`, статический анализ `cppcheck` и публикация релизных артефактов по тегам `v*`, актуальный релиз — `v3.1.0`).
 
-### Быстрый старт (Lab 1)
+### Быстрый старт на Windows (PowerShell)
 
-```bash
-# Алгоритмы Маркова
-cmake -S lab1/markov -B lab1/markov/build -DCMAKE_BUILD_TYPE=Debug
-cmake --build lab1/markov/build
-./lab1/markov/build/markov
+Готовые `.exe`-файлы (`markov-v3.1.0-windows.zip`, `rubik-v3.1.0-windows.zip`, `hotel-system-v3.1.0-windows.zip`) можно сразу скачать на странице **Releases**. Для самостоятельной сборки из корня репозитория:
 
-# Кубик Рубика
-cmake -S lab1/rubik -B lab1/rubik/build -DCMAKE_BUILD_TYPE=Debug
-cmake --build lab1/rubik/build
-./lab1/rubik/build/rubik
+```powershell
+# Lab 1 — Алгоритмы Маркова (MinGW)
+cmake -S lab1/markov -B lab1/markov/build -G "MinGW Makefiles" -DCMAKE_BUILD_TYPE=Release
+cmake --build lab1/markov/build --parallel
+.\lab1\markov\build\markov.exe
+
+# Lab 1 — Кубик Рубика (MinGW)
+cmake -S lab1/rubik -B lab1/rubik/build -G "MinGW Makefiles" -DCMAKE_BUILD_TYPE=Release
+cmake --build lab1/rubik/build --parallel
+.\lab1\rubik\build\rubik.exe
+
+# Lab 2 — Система управления отелем (Visual Studio / MSVC)
+cmake -S lab2 -B lab2/build
+cmake --build lab2/build --config Release --parallel
+.\lab2\build\Release\lab2_app.exe      # консольное приложение
+.\lab2\build\Release\lab2_tests.exe    # 94 unit-теста GoogleTest
 ```
 
-### Быстрый старт (Lab 2)
+### Быстрый старт на Linux
 
 ```bash
+# Lab 1 (Алгоритмы Маркова / Кубик Рубика)
+cmake -S lab1/markov -B lab1/markov/build -DCMAKE_BUILD_TYPE=Debug
+cmake --build lab1/markov/build && ./lab1/markov/build/markov
+
+cmake -S lab1/rubik -B lab1/rubik/build -DCMAKE_BUILD_TYPE=Debug
+cmake --build lab1/rubik/build && ./lab1/rubik/build/rubik
+
+# Lab 2 (Система управления отелем)
 cmake -S lab2 -B lab2/build -DCMAKE_BUILD_TYPE=Debug
 cmake --build lab2/build --parallel
-./lab2/build/lab2_app      # консольное приложение (на Windows: .\lab2\build\lab2_app.exe)
-./lab2/build/lab2_tests    # unit-тесты (на Windows: .\lab2\build\lab2_tests.exe)
+./lab2/build/lab2_app
+./lab2/build/lab2_tests
 ```
