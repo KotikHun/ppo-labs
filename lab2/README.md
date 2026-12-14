@@ -186,6 +186,7 @@ lab2/
 ### Способ 0: Готовая сборка для Windows (без компиляции)
 
 Скачайте архив `hotel-system-v3.1.0-windows.zip` из раздела **Releases** на GitHub, распакуйте его и запустите `hotel_system.exe`.  
+Исполняемый файл собран со статической линковкой библиотек (`-static`), поэтому работает на любом ПК с Windows без установленных Visual Studio, CLion, MinGW или VC++ Redistributable.  
 Программа сама включает кодировку UTF-8 (`SetConsoleCP(65001)` / `SetConsoleOutputCP(65001)`), поэтому кириллица корректно отображается в Windows Terminal, PowerShell и `cmd.exe`.
 
 ### Сборка и запуск на Windows (PowerShell)

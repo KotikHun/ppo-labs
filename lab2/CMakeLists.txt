@@ -101,6 +101,10 @@ target_include_directories(lab2_lib PUBLIC
 add_executable(lab2_app main.cpp)
 target_link_libraries(lab2_app PRIVATE lab2_lib)
 
+if(WIN32 AND MINGW)
+    target_link_options(lab2_app PRIVATE -static-libgcc -static-libstdc++ -static)
+endif()
+
 # ==========================================
 # Tests (GoogleTest)
 # ==========================================
