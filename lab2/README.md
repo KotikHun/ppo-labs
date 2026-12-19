@@ -191,7 +191,7 @@ lab2/
 
 ### Сборка и запуск на Windows (PowerShell)
 
-Перейдите в папку `lab2` (`cd D:\Study\Semestr_3\ppois\ppo-labs\lab2`) и выберите подходящий компилятор:
+Перейдите в папку `lab2` (`cd lab2`) и выберите подходящий компилятор:
 
 **Вариант A: Visual Studio / MSVC (multi-config генератор по умолчанию)**
 
@@ -202,12 +202,11 @@ cmake --build build --config Release --parallel
 .\build\Release\lab2_tests.exe    # запуск 94 unit-тестов GoogleTest
 ```
 
-*(Для отладочной сборки замените `Release` на `Debug`. Если CMake подвисает на скачивании GoogleTest, добавьте `-DFETCHCONTENT_SOURCE_DIR_GOOGLETEST="D:/Study/Semestr_3/ppois/ppo-labs/lab2/build_release/_deps/googletest-src"`.)*
+*(Для отладочной сборки замените `Release` на `Debug`.)*
 
-**Вариант B: MinGW (из комплекта CLion, single-config)**
+**Вариант B: MinGW / Ninja (single-config)**
 
 ```powershell
-$env:PATH = "D:\Programs\IDE\CLion\CLion 2025.3.2\bin\mingw\bin;$env:PATH"
 cmake -S . -B build -G "MinGW Makefiles" -DCMAKE_BUILD_TYPE=Debug
 cmake --build build --parallel
 .\build\lab2_app.exe
@@ -229,8 +228,7 @@ cmake --build build --parallel
 **Windows (MinGW GCC + `gcovr` в PowerShell из папки `lab2`):**
 
 ```powershell
-$env:PATH = "D:\Programs\IDE\CLion\CLion 2025.3.2\bin\mingw\bin;$env:PATH"
-cmake -S . -B build_cov -G "MinGW Makefiles" -DCMAKE_BUILD_TYPE=Debug -DENABLE_COVERAGE=ON "-DFETCHCONTENT_SOURCE_DIR_GOOGLETEST=D:/Study/Semestr_3/ppois/ppo-labs/lab2/build_release/_deps/googletest-src"
+cmake -S . -B build_cov -G "MinGW Makefiles" -DCMAKE_BUILD_TYPE=Debug -DENABLE_COVERAGE=ON
 cmake --build build_cov --target lab2_tests --parallel
 .\build_cov\lab2_tests.exe --gtest_brief=1
 python -m gcovr --root . --filter "src/" --exclude "tests/" --print-summary --txt-metric line
